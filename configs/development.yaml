@@ -1,0 +1,421 @@
+# Development Environment Configuration
+# Payment Gateway Aggregator Platform - Local Development
+# Optimized for developer productivity with comprehensive debugging
+
+# ===================================================================
+# APPLICATION CONFIGURATION
+# ===================================================================
+app:
+  name: "payment-gateway-aggregator"
+  version: "1.0.0"
+  environment: "development"
+  debug: true
+  log_level: "debug"
+  timezone: "UTC"
+  locale: "en"
+  
+  # Feature flags for development
+  features:
+    enabled: true
+    provider: "local"
+    flags:
+      enable_swagger: true
+      enable_profiler: true
+      enable_metrics: true
+      enable_tracing: true
+      enable_hot_reload: true
+      enable_debug_routes: true
+      enable_mock_payments: true
+    cache_enabled: true
+    cache_ttl: "5m"
+    enable_test_webhooks: true
+
+# ===================================================================
+# SERVER CONFIGURATION
+# ===================================================================
+server:
+  host: "localhost"
+  port: 8080
+  read_timeout: "30s"
+  write_timeout: "30s"
+  idle_timeout: "60s"
+  shutdown_timeout: "10s"
+  max_header_bytes: 1048576  # 1MB
+  
+  # CORS settings for development
+  cors:
+    allowed_origins:
+      - "http://localhost:3000"
+      - "http://localhost:3001"
+      - "http://127.0.0.1:3000"
+      - "http://127.0.0.1:3001"
+    allowed_methods:
+      - "GET"
+      - "POST"
+      - "PUT"
+      - "DELETE"
+      - "PATCH"
+      - "OPTIONS"
+    allowed_headers:
+      - "*"
+    allow_credentials: true
+    max_age: 86400
+  
+  # Rate limiting (relaxed for development)
+  rate_limit:
+    enabled: true
+    requests_per_minute: 1000
+    burst: 100
+    
+  # TLS settings (disabled for local development)
+  tls:
+    enabled: false
+    cert_file: ""
+    key_file: ""
+
+# ===================================================================
+# DATABASE CONFIGURATION
+# ===================================================================
+database:
+  driver: "postgres"
+  host: "localhost"
+  port: 5432
+  name: "paybender_dev"
+  username: "paybender"
+  password: "paybender_secret"
+  ssl_mode: "disable"
+  timezone: "UTC"
+  
+  # Connection pool settings
+  pool:
+    max_open_connections: 25
+    max_idle_connections: 10
+    connection_max_lifetime: "1h"
+    connection_max_idle_time: "30m"
+  
+  # Migration settings
+  migration:
+    enabled: true
+    path: "./migrations"
+    table: "schema_migrations"
+  
+  # Query logging for development
+  logging:
+    enabled: true
+    slow_query_threshold: "200ms"
+    log_level: "info"
+
+# ===================================================================
+# REDIS CONFIGURATION
+# ===================================================================
+redis:
+  host: "localhost"
+  port: 6379
+  password: "redis_secret"
+  database: 0
+  
+  # Connection pool settings
+  pool:
+    max_active: 100
+    max_idle: 50
+    idle_timeout: "300s"
+    wait: true
+    max_conn_lifetime: "1h"
+  
+  # Retry settings
+  retry:
+    max_retries: 3
+    min_retry_backoff: "8ms"
+    max_retry_backoff: "512ms"
+  
+  # Dial timeout
+  dial_timeout: "5s"
+  read_timeout: "3s"
+  write_timeout: "3s"
+
+# ===================================================================
+# JWT CONFIGURATION
+# ===================================================================
+jwt:
+  secret: "dev-jwt-secret-key-change-in-production"
+  issuer: "payment-gateway-dev"
+  audience: 
+    - "payment-gateway-users"
+  
+  # Token expiration (shorter for development testing)
+  access_token_ttl: "15m"
+  refresh_token_ttl: "24h"
+  signing_method: "HS256"
+  
+  # Development-friendly settings
+  clock_skew: "5m"
+  
+  # Validation settings
+  validation:
+    validate_issuer: true
+    validate_audience: true
+    validate_expiry: true
+
+# ===================================================================
+# EMAIL CONFIGURATION
+# ===================================================================
+email:
+  provider: "smtp"
+  
+  # Local SMTP settings (MailHog for development)
+  smtp:
+    host: "localhost"
+    port: 1025
+    username: ""
+    password: ""
+    encryption: "none"
+    auth_method: "plain"
+  
+  # Email settings
+  from_address: "noreply@payment-gateway-dev.local"
+  from_name: "Payment Gateway Dev"
+  reply_to: "support@payment-gateway-dev.local"
+  
+  # Template settings
+  templates:
+    path: "./templates/email"
+    cache: false  # Disable caching for development
+  
+  # Development settings
+  debug: true
+  dry_run: false
+
+# ===================================================================
+# LOGGING CONFIGURATION
+# ===================================================================
+logging:
+  level: "debug"
+  format: "json"
+  output: "stdout"
+  file:
+    enabled: true
+    path: "./logs/app.log"
+    max_size: 100
+    max_backups: 5
+    max_age: 7
+    compress: true
+  fields:
+    service: "payment-gateway"
+    environment: "development"
+    version: "1.0.0"
+
+# ===================================================================
+# MONITORING & OBSERVABILITY
+# ===================================================================
+monitoring:
+  # Metrics
+  metrics:
+    enabled: true
+    path: "/metrics"
+    namespace: "payment_gateway"
+    subsystem: "api"
+  
+  # Health checks
+  health:
+    enabled: true
+    path: "/health"
+    detailed: true
+  
+  # Profiling (enabled for development)
+  profiling:
+    enabled: true
+    path: "/debug/pprof"
+  
+  # Tracing
+  tracing:
+    enabled: true
+    jaeger:
+      endpoint: "http://localhost:14268/api/traces"
+      service_name: "payment-gateway-dev"
+      sampler_type: "const"
+      sampler_param: 1.0
+
+# ===================================================================
+# SECURITY CONFIGURATION
+# ===================================================================
+security:
+  # Encryption (basic for development)
+  encryption:
+    key: "dev-encryption-key-32-characters"
+    algorithm: "AES-256-GCM"
+  
+  # Password hashing
+  password:
+    bcrypt_cost: 10  # Lower cost for faster development
+  
+  # Session settings
+  session:
+    name: "payment_gateway_session"
+    secret: "dev-session-secret-change-in-production"
+    max_age: 86400  # 24 hours
+    secure: false   # HTTP allowed in development
+    http_only: true
+    same_site: "lax"
+  
+  # CSRF protection (relaxed for development)
+  csrf:
+    enabled: true
+    secret: "dev-csrf-secret-32-characters-long"
+    cookie_name: "csrf_token"
+    header_name: "X-CSRF-Token"
+
+# ===================================================================
+# EXTERNAL SERVICES
+# ===================================================================
+external_services:
+  # Payment providers (sandbox/test endpoints)
+  payment_providers:
+    stripe:
+      enabled: true
+      base_url: "https://api.stripe.com"
+      api_key: "sk_test_..."
+      webhook_secret: "whsec_..."
+      timeout: "30s"
+    
+    paypal:
+      enabled: true
+      base_url: "https://api.sandbox.paypal.com"
+      client_id: "test_client_id"
+      client_secret: "test_client_secret"
+      timeout: "30s"
+  
+  # Notification services
+  notifications:
+    slack:
+      enabled: true
+      webhook_url: "https://hooks.slack.com/services/..."
+      channel: "#dev-alerts"
+    
+    discord:
+      enabled: false
+      webhook_url: ""
+
+# ===================================================================
+# CACHE CONFIGURATION
+# ===================================================================
+cache:
+  # Default cache settings
+  default_ttl: "1h"
+  cleanup_interval: "10m"
+  
+  # Cache layers
+  layers:
+    memory:
+      enabled: true
+      max_size: "100MB"
+      ttl: "5m"
+    
+    redis:
+      enabled: true
+      ttl: "1h"
+      key_prefix: "pg:dev:"
+
+# ===================================================================
+# DEVELOPMENT TOOLS
+# ===================================================================
+development:
+  # Hot reload settings
+  hot_reload:
+    enabled: true
+    watch_paths:
+      - "./internal"
+      - "./cmd"
+      - "./pkg"
+    ignore_paths:
+      - "./logs"
+      - "./tmp"
+      - "./vendor"
+  
+  # Mock settings
+  mocks:
+    enabled: true
+    payment_success_rate: 0.9
+    webhook_delay: "1s"
+  
+  # Seeding
+  seed:
+    enabled: true
+    users: 10
+    transactions: 100
+    
+  # API documentation
+  swagger:
+    enabled: true
+    path: "/swagger"
+    title: "Payment Gateway API"
+    version: "1.0.0"
+    description: "Development API Documentation"
+
+# ===================================================================
+# QUEUE CONFIGURATION
+# ===================================================================
+queue:
+  provider: "redis"
+  
+  # Redis queue settings
+  redis:
+    key_prefix: "queue:dev:"
+    default_queue: "default"
+    
+  # Worker settings
+  workers:
+    count: 2
+    timeout: "30s"
+    retry_attempts: 3
+    retry_delay: "5s"
+
+# ===================================================================
+# FILE STORAGE
+# ===================================================================
+storage:
+  provider: "local"
+  
+  # Local storage for development
+  local:
+    path: "./storage/uploads"
+    max_file_size: "10MB"
+    allowed_extensions:
+      - ".jpg"
+      - ".jpeg"
+      - ".png"
+      - ".pdf"
+      - ".csv"
+      - ".xlsx"
+
+# ===================================================================
+# TESTING CONFIGURATION
+# ===================================================================
+testing:
+  # Test database
+  database:
+    name: "payment_gateway_test"
+    reset_on_start: true
+  
+  # Test settings
+  settings:
+    parallel: true
+    verbose: true
+    coverage: true
+    race_detection: true
+
+# ===================================================================
+# LOCALIZATION
+# ===================================================================
+localization:
+  default_language: "en"
+  supported_languages:
+    - "en"
+    - "es"
+    - "fr"
+    - "de"
+  
+  # Translation files
+  translations:
+    path: "./locales"
+    format: "json"
+    fallback: "en"

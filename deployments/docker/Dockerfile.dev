@@ -1,0 +1,99 @@
+# =============================================================================
+# Development Dockerfile for PayBender Backend
+# Optimized for development workflow with hot reload capabilities
+# =============================================================================
+
+FROM golang:1.24-alpine AS development
+
+# Install development dependencies
+RUN apk add --no-cache \
+    git \
+    ca-certificates \
+    tzdata \
+    gcc \
+    musl-dev \
+    curl \
+    bash \
+    make \
+    && update-ca-certificates
+
+# Install Air for hot reload
+RUN go install github.com/air-verse/air@latest
+
+# Install additional development tools
+RUN go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest && \
+    go install github.com/swaggo/swag/cmd/swag@latest && \
+    go install github.com/golang-migrate/migrate/v4/cmd/migrate@latest && \
+    go install github.com/pressly/goose/v3/cmd/goose@latest
+
+# Create development user
+RUN addgroup -g 1000 -S developer && \
+    adduser -u 1000 -S developer -G developer -s /bin/bash
+
+# Set working directory
+WORKDIR /app
+
+# Create and set permissions for Go module cache and build cache
+RUN mkdir -p /go/pkg/mod/cache /home/developer/.cache/go-build && \
+    chown -R developer:developer /go/pkg/mod /home/developer/.cache && \
+    chmod -R 755 /go/pkg/mod /home/developer/.cache
+
+# Copy go mod files first for better caching
+COPY go.mod go.sum ./
+
+# Change ownership of go mod files
+RUN chown developer:developer go.mod go.sum
+
+# Switch to developer user for dependency download
+USER developer
+
+# Download dependencies as developer user
+RUN go mod download && go mod verify
+
+# Switch back to root for remaining setup
+USER root
+
+# Copy Air configuration
+COPY .air.toml ./
+
+# Copy source code
+COPY . .
+
+# Create necessary directories with proper permissions
+RUN mkdir -p /app/logs /app/tmp /app/uploads /app/cache && \
+    chown -R developer:developer /app && \
+    chmod -R 755 /app && \
+    chmod +x /app/scripts/*.sh 2>/dev/null || true
+
+# Switch to development user
+USER developer
+
+# Expose ports
+EXPOSE 8080 2345 6060
+
+# Set development environment variables
+ENV GIN_MODE=debug
+ENV APP_ENV=development
+ENV CGO_ENABLED=0
+ENV GOOS=linux
+ENV GOARCH=amd64
+ENV TZ=UTC
+ENV GOCACHE=/home/developer/.cache/go-build
+ENV GOMODCACHE=/go/pkg/mod
+
+# Health check for development
+HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
+    CMD curl -f http://localhost:8080/health || exit 1
+
+# Default command with Air for hot reload
+CMD ["air", "-c", ".air.toml"]
+
+# Labels for development metadata
+LABEL maintainer="PayBender Development Team <dev@paybender.com>" \
+      environment="development" \
+      description="PayBender Payment Gateway Development Environment" \
+      org.opencontainers.image.title="PayBender API Development" \
+      org.opencontainers.image.description="Development environment with hot reload" \
+      org.opencontainers.image.vendor="PayBender" \
+      org.opencontainers.image.source="https://github.com/paybender/backend" \
+      org.opencontainers.image.documentation="https://docs.paybender.com/development"

@@ -1,0 +1,299 @@
+# =============================================================================
+# Docker Compose Configuration for PayBender Backend
+# Complete local development environment with all dependencies
+# =============================================================================
+
+version: '3.8'
+
+services:
+  # =============================================================================
+  # Application Services
+  # =============================================================================
+  
+  # PayBender API Service
+  paybender-api:
+    build:
+      context: ../../
+      dockerfile: deployments/docker/Dockerfile.dev
+    container_name: paybender-api
+    restart: unless-stopped
+    ports:
+      - "8080:8080"  # API port
+      - "9091:9090"  # Prometheus metrics port (external:internal)
+      - "2345:2345"  # Delve debugger port
+      - "6060:6060"  # pprof profiling port
+    environment:
+      # Application Configuration
+      - PAY_ENVIRONMENT=development
+      - PAY_GIN_MODE=debug
+      - PAY_LOG_LEVEL=debug
+      
+      # Database Configuration
+      - PAY_DATABASE_HOST=postgres
+      - PAY_DATABASE_PORT=5432
+      - PAY_DATABASE_NAME=paybender_dev
+      - PAY_DATABASE_USER=paybender
+      - PAY_DATABASE_PASSWORD=paybender_secret
+      - PAY_DATABASE_SSL_MODE=disable
+      - PAY_DATABASE_MAX_OPEN_CONNS=25
+      - PAY_DATABASE_MAX_IDLE_CONNS=5
+      - PAY_DATABASE_CONN_MAX_LIFETIME=300s
+      
+      # Redis Configuration
+      - PAY_REDIS_HOST=redis
+      - PAY_REDIS_PORT=6379
+      - PAY_REDIS_PASSWORD=redis_secret
+      - PAY_REDIS_DB=0
+      - PAY_REDIS_MAX_RETRIES=3
+      - PAY_REDIS_POOL_SIZE=10
+      
+      # JWT Configuration
+      - PAY_JWT_ACCESS_TOKEN_SECRET=dev_jwt_secret_key_change_in_production
+      - PAY_JWT_ACCESS_TOKEN_DURATION=15m
+      - PAY_JWT_REFRESH_TOKEN_DURATION=7d
+      
+      # Server Configuration
+      - PAY_SERVER_HOST=0.0.0.0
+      - PAY_SERVER_PORT=8080
+      - PAY_SERVER_READ_TIMEOUT=30s
+      - PAY_SERVER_WRITE_TIMEOUT=30s
+      - PAY_SERVER_IDLE_TIMEOUT=60s
+      
+      # CORS Configuration
+      - PAY_CORS_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:3001
+      - PAY_CORS_ALLOWED_METHODS=GET,POST,PUT,DELETE,OPTIONS
+      - PAY_CORS_ALLOWED_HEADERS=Content-Type,Authorization,X-Requested-With
+      
+      # Rate Limiting
+      - PAY_RATE_LIMIT_REQUESTS_PER_MINUTE=100
+      - PAY_RATE_LIMIT_BURST=10
+      
+      # Email Configuration (Development)
+      - PAY_SMTP_HOST=mailhog
+      - PAY_SMTP_PORT=1025
+      - PAY_SMTP_USERNAME=
+      - PAY_SMTP_PASSWORD=
+      - PAY_SMTP_FROM_EMAIL=noreply@paybender.local
+      - PAY_SMTP_FROM_NAME=PayBender Development
+    volumes:
+      - ../../:/app
+      - go-mod-cache:/go/pkg/mod
+      - go-build-cache:/home/developer/.cache/go-build
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mailhog:
+        condition: service_started
+    networks:
+      - paybender-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # =============================================================================
+  # Database Services
+  # =============================================================================
+  
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: paybender-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=paybender_dev
+      - POSTGRES_USER=paybender
+      - POSTGRES_PASSWORD=paybender_secret
+      - POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ../../scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    networks:
+      - paybender-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U paybender -d paybender_dev"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    command: >
+      postgres
+      -c shared_preload_libraries=pg_stat_statements
+      -c pg_stat_statements.track=all
+      -c max_connections=200
+      -c shared_buffers=256MB
+      -c effective_cache_size=1GB
+      -c maintenance_work_mem=64MB
+      -c checkpoint_completion_target=0.9
+      -c wal_buffers=16MB
+      -c default_statistics_target=100
+      -c random_page_cost=1.1
+      -c effective_io_concurrency=200
+      -c work_mem=4MB
+      -c min_wal_size=1GB
+      -c max_wal_size=4GB
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: paybender-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    environment:
+      - REDIS_PASSWORD=redis_secret
+    volumes:
+      - redis-data:/data
+      - ../../configs/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    networks:
+      - paybender-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+    command: redis-server /usr/local/etc/redis/redis.conf --requirepass redis_secret
+
+  # =============================================================================
+  # Development Tools
+  # =============================================================================
+  
+  # MailHog for Email Testing
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: paybender-mailhog
+    restart: unless-stopped
+    ports:
+      - "1025:1025"  # SMTP port
+      - "8025:8025"  # Web UI port
+    networks:
+      - paybender-network
+    environment:
+      - MH_STORAGE=maildir
+      - MH_MAILDIR_PATH=/maildir
+    volumes:
+      - mailhog-data:/maildir
+
+  # Adminer for Database Management
+  adminer:
+    image: adminer:latest
+    container_name: paybender-adminer
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    environment:
+      - ADMINER_DEFAULT_SERVER=postgres
+      - ADMINER_DESIGN=pepa-linha
+    networks:
+      - paybender-network
+    depends_on:
+      - postgres
+
+  # Redis Commander for Redis Management
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: paybender-redis-commander
+    restart: unless-stopped
+    ports:
+      - "8082:8081"
+    environment:
+      - REDIS_HOSTS=local:redis:6379:0:redis_secret
+      - HTTP_USER=admin
+      - HTTP_PASSWORD=admin
+    networks:
+      - paybender-network
+    depends_on:
+      - redis
+
+  # =============================================================================
+  # Monitoring and Observability
+  # =============================================================================
+  
+  # Prometheus for Metrics Collection
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: paybender-prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ../../configs/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    networks:
+      - paybender-network
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+
+  # Grafana for Metrics Visualization
+  grafana:
+    image: grafana/grafana:latest
+    container_name: paybender-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ../../configs/grafana/provisioning:/etc/grafana/provisioning:ro
+    networks:
+      - paybender-network
+    depends_on:
+      - prometheus
+
+  # Jaeger for Distributed Tracing
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: paybender-jaeger
+    restart: unless-stopped
+    ports:
+      - "16686:16686"  # Jaeger UI
+      - "14268:14268"  # Jaeger collector HTTP
+      - "14250:14250"  # Jaeger collector gRPC
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    networks:
+      - paybender-network
+
+# =============================================================================
+# Networks
+# =============================================================================
+networks:
+  paybender-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+# =============================================================================
+# Volumes
+# =============================================================================
+volumes:
+  postgres-data:
+    driver: local
+  redis-data:
+    driver: local
+  mailhog-data:
+    driver: local
+  prometheus-data:
+    driver: local
+  grafana-data:
+    driver: local
+  go-mod-cache:
+    driver: local
+  go-build-cache:
+    driver: local

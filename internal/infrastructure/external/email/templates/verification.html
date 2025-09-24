@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Verification</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f4;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 300;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .content h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        .content p {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+        .verification-code {
+            background-color: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            padding: 20px;
+            text-align: center;
+            margin: 30px 0;
+            border-radius: 8px;
+        }
+        .verification-code .code {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            letter-spacing: 4px;
+            font-family: 'Courier New', monospace;
+        }
+        .btn {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            transition: transform 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        .footer {
+            background-color: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            border-top: 1px solid #dee2e6;
+        }
+        .footer p {
+            color: #6c757d;
+            font-size: 14px;
+            margin: 5px 0;
+        }
+        .security-notice {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .security-notice p {
+            color: #856404;
+            margin: 0;
+            font-size: 14px;
+        }
+        @media only screen and (max-width: 600px) {
+            .container {
+                width: 100% !important;
+            }
+            .header, .content, .footer {
+                padding: 20px !important;
+            }
+            .verification-code .code {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>{{.CompanyName}}</h1>
+        </div>
+        
+        <div class="content">
+            <h2>Verify Your Email Address</h2>
+            
+            <p>Hello {{.UserName}},</p>
+            
+            <p>Thank you for signing up! To complete your registration and secure your account, please verify your email address.</p>
+            
+            {{if .VerificationCode}}
+            <div class="verification-code">
+                <p style="margin: 0 0 10px 0; color: #333; font-weight: bold;">Your Verification Code:</p>
+                <div class="code">{{.VerificationCode}}</div>
+                <p style="margin: 10px 0 0 0; color: #666; font-size: 14px;">Enter this code in the verification form</p>
+            </div>
+            {{end}}
+            
+            {{if .VerificationURL}}
+            <p>Alternatively, you can click the button below to verify your email:</p>
+            <div style="text-align: center;">
+                <a href="{{.VerificationURL}}" class="btn">Verify Email Address</a>
+            </div>
+            {{end}}
+            
+            <div class="security-notice">
+                <p><strong>Security Notice:</strong> This verification link will expire in {{.ExpiryHours}} hours. If you didn't create an account, please ignore this email.</p>
+            </div>
+            
+            <p>If you're having trouble with the button above, copy and paste the following URL into your web browser:</p>
+            <p style="word-break: break-all; color: #667eea;">{{.VerificationURL}}</p>
+            
+            <p>Best regards,<br>The {{.CompanyName}} Team</p>
+        </div>
+        
+        <div class="footer">
+            <p>&copy; {{.Year}} {{.CompanyName}}. All rights reserved.</p>
+            <p>{{.CompanyAddress}}</p>
+            <p>If you have any questions, contact us at <a href="mailto:{{.SupportEmail}}">{{.SupportEmail}}</a></p>
+        </div>
+    </div>
+</body>
+</html>

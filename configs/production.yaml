@@ -1,0 +1,718 @@
+# Production Environment Configuration
+# Payment Gateway Aggregator Platform - Live Production System
+# Maximum security and performance configuration
+
+# ===================================================================
+# APPLICATION CONFIGURATION
+# ===================================================================
+app:
+  name: "payment-gateway-aggregator"
+  version: "1.0.0"
+  environment: "production"
+  debug: false
+  log_level: "warn"
+  timezone: "UTC"
+  locale: "en"
+  
+  # Feature flags for production
+  features:
+    enable_swagger: false
+    enable_profiler: false
+    enable_metrics: true
+    enable_tracing: true
+    enable_hot_reload: false
+    enable_debug_routes: false
+    enable_mock_payments: false
+    enable_test_webhooks: false
+
+# ===================================================================
+# SERVER CONFIGURATION
+# ===================================================================
+server:
+  host: "0.0.0.0"
+  port: 8080
+  read_timeout: "15s"
+  write_timeout: "15s"
+  idle_timeout: "60s"
+  shutdown_timeout: "30s"
+  max_header_bytes: 1048576  # 1MB
+  
+  # CORS settings for production
+  cors:
+    allowed_origins:
+      - "https://app.payment-gateway.com"
+      - "https://admin.payment-gateway.com"
+      - "https://api.payment-gateway.com"
+    allowed_methods:
+      - "GET"
+      - "POST"
+      - "PUT"
+      - "DELETE"
+      - "PATCH"
+      - "OPTIONS"
+    allowed_headers:
+      - "Authorization"
+      - "Content-Type"
+      - "X-Requested-With"
+      - "X-CSRF-Token"
+      - "X-API-Key"
+    allow_credentials: true
+    max_age: 86400
+  
+  # Rate limiting (strict for production)
+  rate_limit:
+    enabled: true
+    requests_per_minute: 1000
+    burst: 100
+    
+  # TLS settings (mandatory for production)
+  tls:
+    enabled: true
+    cert_file: "/etc/ssl/certs/production.crt"
+    key_file: "/etc/ssl/private/production.key"
+    min_version: "1.3"
+    cipher_suites:
+      - "TLS_AES_256_GCM_SHA384"
+      - "TLS_CHACHA20_POLY1305_SHA256"
+      - "TLS_AES_128_GCM_SHA256"
+
+# ===================================================================
+# DATABASE CONFIGURATION
+# ===================================================================
+database:
+  driver: "postgres"
+  host: "prod-db-primary.payment-gateway.internal"
+  port: 5432
+  name: "payment_gateway_production"
+  username: "${DB_USERNAME}"
+  password: "${DB_PASSWORD}"
+  sslmode: "require"
+  timezone: "UTC"
+  
+  # Connection pool settings (optimized for production)
+  pool:
+    max_open_connections: 100
+    max_idle_connections: 50
+    connection_max_lifetime: "4h"
+    connection_max_idle_time: "2h"
+  
+  # Read replica configuration
+  read_replica:
+    enabled: true
+    host: "prod-db-replica.payment-gateway.internal"
+    port: 5432
+    username: "${DB_REPLICA_USERNAME}"
+    password: "${DB_REPLICA_PASSWORD}"
+    pool:
+      max_open_connections: 50
+      max_idle_connections: 25
+  
+  # Migration settings (disabled in production)
+  migration:
+    enabled: false
+    path: "./migrations"
+    table: "schema_migrations"
+  
+  # Query logging (minimal for production)
+  logging:
+    enabled: false
+    slow_query_threshold: "1s"
+    log_level: "error"
+
+# ===================================================================
+# REDIS CONFIGURATION
+# ===================================================================
+redis:
+  host: "prod-redis-primary.payment-gateway.internal"
+  port: 6379
+  password: "${REDIS_PASSWORD}"
+  database: 0
+  
+  # Redis Sentinel for high availability
+  sentinel:
+    enabled: true
+    master_name: "payment-gateway-master"
+    sentinels:
+      - "prod-redis-sentinel-1.payment-gateway.internal:26379"
+      - "prod-redis-sentinel-2.payment-gateway.internal:26379"
+      - "prod-redis-sentinel-3.payment-gateway.internal:26379"
+    password: "${REDIS_SENTINEL_PASSWORD}"
+  
+  # Connection pool settings (production optimized)
+  pool:
+    max_active: 500
+    max_idle: 200
+    idle_timeout: "600s"
+    wait: true
+    max_conn_lifetime: "4h"
+  
+  # Retry settings
+  retry:
+    max_retries: 5
+    min_retry_backoff: "16ms"
+    max_retry_backoff: "1024ms"
+  
+  # Timeouts (strict for production)
+  dial_timeout: "3s"
+  read_timeout: "2s"
+  write_timeout: "2s"
+  
+  # TLS for Redis (mandatory)
+  tls:
+    enabled: true
+    skip_verify: false
+    cert_file: "/etc/ssl/certs/redis-client.crt"
+    key_file: "/etc/ssl/private/redis-client.key"
+    ca_file: "/etc/ssl/certs/redis-ca.crt"
+
+# ===================================================================
+# JWT CONFIGURATION
+# ===================================================================
+jwt:
+  secret: "${JWT_SECRET}"
+  issuer: "payment-gateway-production"
+  audience: "payment-gateway-users"
+  
+  # Token expiration (production security)
+  access_token:
+    expiry: "15m"
+    algorithm: "RS256"  # RSA for production
+    public_key: "${JWT_PUBLIC_KEY}"
+    private_key: "${JWT_PRIVATE_KEY}"
+  
+  refresh_token:
+    expiry: "24h"
+    algorithm: "RS256"
+    public_key: "${JWT_REFRESH_PUBLIC_KEY}"
+    private_key: "${JWT_REFRESH_PRIVATE_KEY}"
+  
+  # Security settings (strict)
+  validate_issuer: true
+  validate_audience: true
+  validate_expiry: true
+  validate_not_before: true
+  clock_skew: "30s"
+  
+  # Token blacklist
+  blacklist:
+    enabled: true
+    redis_key: "jwt:blacklist"
+    cleanup_interval: "1h"
+
+# ===================================================================
+# EMAIL CONFIGURATION
+# ===================================================================
+email:
+  provider: "ses"  # AWS SES for production
+  
+  # AWS SES settings
+  ses:
+    region: "us-east-1"
+    access_key: "${AWS_SES_ACCESS_KEY}"
+    secret_key: "${AWS_SES_SECRET_KEY}"
+    configuration_set: "payment-gateway-production"
+  
+  # Email settings
+  from_address: "noreply@payment-gateway.com"
+  from_name: "Payment Gateway"
+  reply_to: "support@payment-gateway.com"
+  
+  # Template settings
+  templates:
+    path: "./templates/email"
+    cache: true
+    precompile: true
+  
+  # Production settings
+  debug: false
+  dry_run: false
+  
+  # Rate limiting (strict)
+  rate_limit:
+    enabled: true
+    per_minute: 50
+    per_hour: 500
+    per_day: 5000
+
+# ===================================================================
+# LOGGING CONFIGURATION
+# ===================================================================
+logging:
+  level: "warn"
+  format: "json"
+  output: "stdout"
+  
+  # File logging (production)
+  file:
+    enabled: true
+    path: "/var/log/payment-gateway/app.log"
+    max_size: 1000  # MB
+    max_backups: 30
+    max_age: 90  # days
+    compress: true
+  
+  # Structured logging
+  fields:
+    service: "payment-gateway"
+    environment: "production"
+    version: "1.0.0"
+    datacenter: "us-east-1"
+    cluster: "production-cluster"
+  
+  # Log sampling (aggressive for production)
+  sampling:
+    enabled: true
+    initial: 1000
+    thereafter: 1000
+
+# ===================================================================
+# MONITORING & OBSERVABILITY
+# ===================================================================
+monitoring:
+  # Metrics (comprehensive for production)
+  metrics:
+    enabled: true
+    path: "/metrics"
+    namespace: "payment_gateway"
+    subsystem: "api"
+    
+    # Prometheus settings
+    prometheus:
+      enabled: true
+      push_gateway: "http://prometheus-pushgateway.monitoring.svc.cluster.local:9091"
+      job_name: "payment-gateway-production"
+      scrape_interval: "15s"
+  
+  # Health checks (comprehensive)
+  health:
+    enabled: true
+    path: "/health"
+    detailed: false  # Security: hide internal details
+    checks:
+      - "database"
+      - "redis"
+      - "external_apis"
+      - "queue"
+      - "storage"
+  
+  # Profiling (disabled for production security)
+  profiling:
+    enabled: false
+    path: "/debug/pprof"
+  
+  # Tracing (optimized sampling)
+  tracing:
+    enabled: true
+    jaeger:
+      endpoint: "http://jaeger-collector.monitoring.svc.cluster.local:14268/api/traces"
+      service_name: "payment-gateway-production"
+      sampler_type: "probabilistic"
+      sampler_param: 0.01  # 1% sampling for production
+  
+  # APM
+  apm:
+    enabled: true
+    provider: "newrelic"
+    service_name: "payment-gateway-production"
+    environment: "production"
+    license_key: "${NEW_RELIC_LICENSE_KEY}"
+
+# ===================================================================
+# SECURITY CONFIGURATION
+# ===================================================================
+security:
+  # Encryption (maximum security)
+  encryption:
+    key: "${ENCRYPTION_KEY}"
+    algorithm: "AES-256-GCM"
+    key_rotation:
+      enabled: true
+      interval: "90d"
+  
+  # Password hashing (maximum cost)
+  password:
+    bcrypt_cost: 14
+    pepper: "${PASSWORD_PEPPER}"
+  
+  # Session settings (secure)
+  session:
+    name: "payment_gateway_session"
+    secret: "${SESSION_SECRET}"
+    max_age: 3600  # 1 hour
+    secure: true    # HTTPS only
+    http_only: true
+    same_site: "strict"
+    domain: ".payment-gateway.com"
+  
+  # CSRF protection (mandatory)
+  csrf:
+    enabled: true
+    secret: "${CSRF_SECRET}"
+    cookie_name: "csrf_token"
+    header_name: "X-CSRF-Token"
+    token_length: 32
+    
+  # Security headers (comprehensive)
+  headers:
+    enabled: true
+    hsts_max_age: 63072000  # 2 years
+    hsts_include_subdomains: true
+    hsts_preload: true
+    content_type_nosniff: true
+    frame_deny: true
+    xss_protection: true
+    referrer_policy: "strict-origin-when-cross-origin"
+  
+  # API security (strict)
+  api:
+    rate_limit_per_ip: 500
+    rate_limit_per_user: 2000
+    require_api_key: true
+    api_key_header: "X-API-Key"
+    allowed_ips:
+      - "10.0.0.0/8"
+      - "172.16.0.0/12"
+      - "192.168.0.0/16"
+
+# ===================================================================
+# EXTERNAL SERVICES
+# ===================================================================
+external_services:
+  # Payment providers (production endpoints)
+  payment_providers:
+    stripe:
+      enabled: true
+      base_url: "https://api.stripe.com"
+      api_key: "${STRIPE_LIVE_API_KEY}"
+      webhook_secret: "${STRIPE_LIVE_WEBHOOK_SECRET}"
+      timeout: "30s"
+      retry_attempts: 3
+      circuit_breaker:
+        enabled: true
+        failure_threshold: 5
+        timeout: "60s"
+    
+    paypal:
+      enabled: true
+      base_url: "https://api.paypal.com"
+      client_id: "${PAYPAL_LIVE_CLIENT_ID}"
+      client_secret: "${PAYPAL_LIVE_CLIENT_SECRET}"
+      timeout: "30s"
+      retry_attempts: 3
+      circuit_breaker:
+        enabled: true
+        failure_threshold: 5
+        timeout: "60s"
+    
+    square:
+      enabled: true
+      base_url: "https://connect.squareup.com"
+      access_token: "${SQUARE_LIVE_ACCESS_TOKEN}"
+      application_id: "${SQUARE_LIVE_APPLICATION_ID}"
+      timeout: "30s"
+      circuit_breaker:
+        enabled: true
+        failure_threshold: 5
+        timeout: "60s"
+  
+  # Notification services
+  notifications:
+    slack:
+      enabled: true
+      webhook_url: "${SLACK_PRODUCTION_WEBHOOK_URL}"
+      channel: "#production-alerts"
+    
+    pagerduty:
+      enabled: true
+      integration_key: "${PAGERDUTY_INTEGRATION_KEY}"
+      service_key: "${PAGERDUTY_SERVICE_KEY}"
+    
+    email:
+      enabled: true
+      alert_recipients:
+        - "ops@payment-gateway.com"
+        - "security@payment-gateway.com"
+        - "cto@payment-gateway.com"
+  
+  # Third-party APIs
+  apis:
+    fraud_detection:
+      enabled: true
+      provider: "sift"
+      base_url: "https://api.sift.com"
+      api_key: "${SIFT_API_KEY}"
+      timeout: "5s"
+      circuit_breaker:
+        enabled: true
+        failure_threshold: 3
+        timeout: "30s"
+    
+    kyc_verification:
+      enabled: true
+      provider: "jumio"
+      base_url: "https://api.jumio.com"
+      api_key: "${JUMIO_API_KEY}"
+      timeout: "15s"
+
+# ===================================================================
+# CACHE CONFIGURATION
+# ===================================================================
+cache:
+  # Default cache settings (optimized)
+  default_ttl: "1h"
+  cleanup_interval: "15m"
+  
+  # Cache layers (multi-tier)
+  layers:
+    l1_memory:
+      enabled: true
+      max_size: "1GB"
+      ttl: "5m"
+      eviction_policy: "lru"
+    
+    l2_redis:
+      enabled: true
+      ttl: "1h"
+      key_prefix: "pg:prod:"
+      compression: true
+    
+    l3_cdn:
+      enabled: true
+      provider: "cloudflare"
+      ttl: "24h"
+      purge_on_update: true
+  
+  # Cache warming (aggressive)
+  warming:
+    enabled: true
+    strategies:
+      - "user_preferences"
+      - "payment_methods"
+      - "exchange_rates"
+      - "merchant_configs"
+      - "fraud_rules"
+    schedule: "0 */6 * * *"  # Every 6 hours
+
+# ===================================================================
+# QUEUE CONFIGURATION
+# ===================================================================
+queue:
+  provider: "redis"
+  
+  # Redis queue settings (production)
+  redis:
+    key_prefix: "queue:prod:"
+    default_queue: "default"
+    priority_queues:
+      - "critical"
+      - "high"
+      - "normal"
+      - "low"
+    
+  # Worker settings (scaled)
+  workers:
+    count: 20
+    timeout: "300s"
+    retry_attempts: 5
+    retry_delay: "30s"
+    max_retry_delay: "300s"
+    
+  # Dead letter queue
+  dead_letter:
+    enabled: true
+    queue: "dead_letter"
+    max_retries: 10
+    retention: "7d"
+    
+  # Queue monitoring
+  monitoring:
+    enabled: true
+    metrics_interval: "10s"
+    alert_threshold: 5000
+
+# ===================================================================
+# FILE STORAGE
+# ===================================================================
+storage:
+  provider: "s3"
+  
+  # S3 storage (production)
+  s3:
+    bucket: "payment-gateway-production-uploads"
+    region: "us-east-1"
+    access_key: "${AWS_ACCESS_KEY_ID}"
+    secret_key: "${AWS_SECRET_ACCESS_KEY}"
+    endpoint: ""
+    force_path_style: false
+    
+    # S3 security
+    encryption:
+      enabled: true
+      kms_key_id: "${AWS_KMS_KEY_ID}"
+      
+    # S3 lifecycle
+    lifecycle:
+      enabled: true
+      transition_to_ia: 30  # days
+      transition_to_glacier: 90  # days
+      expiration: 2555  # 7 years for compliance
+    
+  # CDN integration
+  cdn:
+    enabled: true
+    provider: "cloudfront"
+    distribution_id: "${CLOUDFRONT_DISTRIBUTION_ID}"
+    domain: "cdn.payment-gateway.com"
+    
+  # File settings (strict)
+  max_file_size: "10MB"
+  allowed_extensions:
+    - ".jpg"
+    - ".jpeg"
+    - ".png"
+    - ".pdf"
+    - ".csv"
+  
+  # Security (mandatory)
+  virus_scanning:
+    enabled: true
+    provider: "clamav"
+    quarantine_bucket: "payment-gateway-production-quarantine"
+    scan_timeout: "30s"
+
+# ===================================================================
+# COMPLIANCE & AUDIT
+# ===================================================================
+compliance:
+  # Audit logging (comprehensive)
+  audit:
+    enabled: true
+    log_all_requests: true
+    log_sensitive_data: false
+    log_admin_actions: true
+    log_payment_actions: true
+    retention_days: 2555  # 7 years
+    
+  # PCI DSS compliance (Level 1)
+  pci:
+    enabled: true
+    level: 1
+    mask_card_numbers: true
+    log_card_access: true
+    encrypt_card_data: true
+    tokenize_cards: true
+    
+  # GDPR compliance
+  gdpr:
+    enabled: true
+    data_retention_days: 2555  # 7 years for financial records
+    anonymization_enabled: true
+    right_to_be_forgotten: true
+    data_portability: true
+
+# ===================================================================
+# DISASTER RECOVERY
+# ===================================================================
+disaster_recovery:
+  # Failover settings (automatic)
+  failover:
+    enabled: true
+    health_check_interval: "10s"
+    failure_threshold: 3
+    recovery_threshold: 2
+    automatic_failover: true
+    
+  # Multi-region setup
+  multi_region:
+    enabled: true
+    primary_region: "us-east-1"
+    secondary_regions:
+      - "us-west-2"
+      - "eu-west-1"
+    
+  # Backup database (hot standby)
+  backup_database:
+    enabled: true
+    host: "prod-db-standby.payment-gateway.internal"
+    sync_mode: "synchronous"
+    lag_threshold: "1s"
+
+# ===================================================================
+# LOCALIZATION
+# ===================================================================
+localization:
+  default_language: "en"
+  supported_languages:
+    - "en"
+    - "es"
+    - "fr"
+    - "de"
+    - "it"
+    - "pt"
+    - "ja"
+    - "ko"
+    - "zh"
+    - "ar"
+    - "hi"
+    - "ru"
+  
+  # Translation files
+  translations:
+    path: "./locales"
+    format: "json"
+    fallback: "en"
+    cache: true
+    preload: true
+    
+  # Currency support (comprehensive)
+  currencies:
+    default: "USD"
+    supported:
+      - "USD"
+      - "EUR"
+      - "GBP"
+      - "JPY"
+      - "CAD"
+      - "AUD"
+      - "CHF"
+      - "CNY"
+      - "INR"
+      - "BRL"
+      - "MXN"
+      - "KRW"
+
+# ===================================================================
+# FEATURE FLAGS
+# ===================================================================
+feature_flags:
+  # Payment features
+  payments:
+    enable_crypto: true
+    enable_bnpl: true
+    enable_recurring: true
+    enable_installments: true
+    enable_refunds: true
+    enable_partial_refunds: true
+    
+  # Security features
+  security:
+    enable_2fa: true
+    enable_biometric: true
+    enable_device_fingerprinting: true
+    enable_fraud_detection: true
+    enable_risk_scoring: true
+    
+  # Business features
+  business:
+    enable_multi_merchant: true
+    enable_marketplace: true
+    enable_white_label: true
+    enable_api_access: true
+    enable_webhooks: true
+    
+  # UI features
+  ui:
+    enable_dark_mode: true
+    enable_mobile_app: true
+    enable_progressive_web_app: true
+    enable_real_time_notifications: true

@@ -1,0 +1,740 @@
+# Testing Environment Configuration
+# Payment Gateway Aggregator Platform - Automated Testing Environment
+# Optimized for unit tests, integration tests, and CI/CD pipelines
+
+# ===================================================================
+# APPLICATION CONFIGURATION
+# ===================================================================
+app:
+  name: "payment-gateway-aggregator-test"
+  version: "1.0.0-test"
+  environment: "testing"
+  debug: true
+  log_level: "debug"
+  timezone: "UTC"
+  locale: "en"
+  
+  # Feature flags for testing (all enabled for comprehensive testing)
+  features:
+    enable_swagger: true
+    enable_profiler: true
+    enable_metrics: true
+    enable_tracing: true
+    enable_hot_reload: false
+    enable_debug_routes: true
+    enable_mock_payments: true
+    enable_test_webhooks: true
+    enable_test_data_seeding: true
+    enable_parallel_testing: true
+
+# ===================================================================
+# SERVER CONFIGURATION
+# ===================================================================
+server:
+  host: "127.0.0.1"
+  port: 0  # Random available port for parallel testing
+  read_timeout: "5s"
+  write_timeout: "5s"
+  idle_timeout: "30s"
+  shutdown_timeout: "5s"
+  max_header_bytes: 1048576  # 1MB
+  
+  # CORS settings (permissive for testing)
+  cors:
+    allowed_origins:
+      - "*"
+    allowed_methods:
+      - "GET"
+      - "POST"
+      - "PUT"
+      - "DELETE"
+      - "PATCH"
+      - "OPTIONS"
+      - "HEAD"
+    allowed_headers:
+      - "*"
+    allow_credentials: true
+    max_age: 3600
+  
+  # Rate limiting (disabled for testing)
+  rate_limit:
+    enabled: false
+    requests_per_minute: 10000
+    burst: 1000
+    
+  # TLS settings (disabled for testing)
+  tls:
+    enabled: false
+    cert_file: ""
+    key_file: ""
+    min_version: "1.2"
+
+# ===================================================================
+# DATABASE CONFIGURATION
+# ===================================================================
+database:
+  driver: "postgres"
+  host: "localhost"
+  port: 5433  # Different port to avoid conflicts
+  name: "payment_gateway_test"
+  username: "test_user"
+  password: "test_password"
+  sslmode: "disable"
+  timezone: "UTC"
+  
+  # Connection pool settings (minimal for testing)
+  pool:
+    max_open_connections: 10
+    max_idle_connections: 5
+    connection_max_lifetime: "1h"
+    connection_max_idle_time: "30m"
+  
+  # Read replica (disabled for testing)
+  read_replica:
+    enabled: false
+  
+  # Migration settings (enabled for test setup)
+  migration:
+    enabled: true
+    path: "./migrations"
+    table: "schema_migrations"
+    auto_migrate: true
+    drop_before_migrate: true  # Clean slate for each test run
+  
+  # Query logging (verbose for debugging)
+  logging:
+    enabled: true
+    slow_query_threshold: "100ms"
+    log_level: "debug"
+    log_queries: true
+    log_parameters: true
+
+# ===================================================================
+# TEST DATABASE CONFIGURATION
+# ===================================================================
+test_database:
+  # In-memory database for unit tests
+  in_memory:
+    enabled: true
+    driver: "sqlite"
+    dsn: ":memory:"
+    
+  # Parallel test databases
+  parallel:
+    enabled: true
+    database_prefix: "payment_gateway_test_"
+    max_databases: 10
+    cleanup_after_test: true
+    
+  # Test data management
+  test_data:
+    fixtures_path: "./testdata/fixtures"
+    seed_data_path: "./testdata/seeds"
+    auto_seed: true
+    cleanup_strategy: "truncate"  # truncate, delete, or recreate
+    
+  # Transaction management for tests
+  transactions:
+    use_transactions: true
+    rollback_after_test: true
+    isolation_level: "read_committed"
+
+# ===================================================================
+# REDIS CONFIGURATION
+# ===================================================================
+redis:
+  host: "localhost"
+  port: 6380  # Different port for testing
+  password: ""
+  database: 15  # Use high-numbered database for testing
+  
+  # Redis Sentinel (disabled for testing)
+  sentinel:
+    enabled: false
+  
+  # Connection pool settings (minimal)
+  pool:
+    max_active: 50
+    max_idle: 25
+    idle_timeout: "300s"
+    wait: true
+    max_conn_lifetime: "1h"
+  
+  # Retry settings (aggressive for testing)
+  retry:
+    max_retries: 3
+    min_retry_backoff: "8ms"
+    max_retry_backoff: "512ms"
+  
+  # Timeouts (fast for testing)
+  dial_timeout: "1s"
+  read_timeout: "1s"
+  write_timeout: "1s"
+  
+  # TLS (disabled for testing)
+  tls:
+    enabled: false
+    
+  # Test-specific Redis settings
+  test:
+    flush_db_before_test: true
+    flush_db_after_test: true
+    key_prefix: "test:"
+    use_separate_db_per_test: true
+
+# ===================================================================
+# JWT CONFIGURATION
+# ===================================================================
+jwt:
+  secret: "test-jwt-secret-key-for-testing-only"
+  issuer: "payment-gateway-test"
+  audience: "payment-gateway-test-users"
+  
+  # Token expiration (short for testing)
+  access_token:
+    expiry: "1h"
+    algorithm: "HS256"  # HMAC for testing simplicity
+    public_key: ""
+    private_key: ""
+  
+  refresh_token:
+    expiry: "24h"
+    algorithm: "HS256"
+    public_key: ""
+    private_key: ""
+  
+  # Security settings (relaxed for testing)
+  validate_issuer: true
+  validate_audience: true
+  validate_expiry: true
+  validate_not_before: false
+  clock_skew: "1m"
+  
+  # Token blacklist (disabled for testing)
+  blacklist:
+    enabled: false
+    redis_key: "test:jwt:blacklist"
+    cleanup_interval: "10m"
+    
+  # Test-specific JWT settings
+  test:
+    generate_test_tokens: true
+    test_user_id: "test-user-123"
+    test_admin_id: "test-admin-456"
+    skip_validation: false  # Keep validation for proper testing
+
+# ===================================================================
+# EMAIL CONFIGURATION
+# ===================================================================
+email:
+  provider: "mock"  # Mock provider for testing
+  
+  # Mock email settings
+  mock:
+    capture_emails: true
+    storage_path: "./testdata/emails"
+    log_emails: true
+    
+  # SMTP settings (for integration tests)
+  smtp:
+    host: "localhost"
+    port: 1025  # MailHog or similar testing SMTP server
+    username: ""
+    password: ""
+    encryption: "none"
+    
+  # Email settings
+  from_address: "test@payment-gateway-test.local"
+  from_name: "Payment Gateway Test"
+  reply_to: "noreply@payment-gateway-test.local"
+  
+  # Template settings
+  templates:
+    path: "./templates/email"
+    cache: false  # Disable caching for testing
+    precompile: false
+    
+  # Testing settings
+  debug: true
+  dry_run: false
+  
+  # Rate limiting (disabled)
+  rate_limit:
+    enabled: false
+    
+  # Test-specific email settings
+  test:
+    capture_all_emails: true
+    email_assertions: true
+    clear_emails_before_test: true
+
+# ===================================================================
+# LOGGING CONFIGURATION
+# ===================================================================
+logging:
+  level: "debug"
+  format: "text"  # Human-readable for test debugging
+  output: "stdout"
+  
+  # File logging (disabled for testing)
+  file:
+    enabled: false
+    
+  # Structured logging
+  fields:
+    service: "payment-gateway-test"
+    environment: "testing"
+    version: "1.0.0-test"
+    test_run_id: "${TEST_RUN_ID}"
+    
+  # Log sampling (disabled for testing)
+  sampling:
+    enabled: false
+    
+  # Test-specific logging
+  test:
+    capture_logs: true
+    log_assertions: true
+    verbose_errors: true
+    include_stack_traces: true
+
+# ===================================================================
+# MONITORING & OBSERVABILITY
+# ===================================================================
+monitoring:
+  # Metrics (enabled for testing)
+  metrics:
+    enabled: true
+    path: "/metrics"
+    namespace: "payment_gateway_test"
+    subsystem: "api"
+    
+    # Prometheus settings (disabled)
+    prometheus:
+      enabled: false
+      
+  # Health checks (simplified)
+  health:
+    enabled: true
+    path: "/health"
+    detailed: true  # Show details for debugging
+    checks:
+      - "database"
+      - "redis"
+      
+  # Profiling (enabled for performance testing)
+  profiling:
+    enabled: true
+    path: "/debug/pprof"
+    
+  # Tracing (enabled with full sampling)
+  tracing:
+    enabled: true
+    jaeger:
+      endpoint: "http://localhost:14268/api/traces"
+      service_name: "payment-gateway-test"
+      sampler_type: "const"
+      sampler_param: 1.0  # 100% sampling for testing
+      
+  # APM (disabled for testing)
+  apm:
+    enabled: false
+    
+  # Test-specific monitoring
+  test:
+    collect_metrics: true
+    performance_benchmarks: true
+    memory_profiling: true
+    cpu_profiling: true
+
+# ===================================================================
+# SECURITY CONFIGURATION
+# ===================================================================
+security:
+  # Encryption (simplified for testing)
+  encryption:
+    key: "test-encryption-key-32-characters"
+    algorithm: "AES-256-GCM"
+    key_rotation:
+      enabled: false
+      
+  # Password hashing (reduced cost for speed)
+  password:
+    bcrypt_cost: 4  # Minimum cost for testing speed
+    pepper: "test-pepper"
+    
+  # Session settings (relaxed)
+  session:
+    name: "test_session"
+    secret: "test-session-secret"
+    max_age: 3600
+    secure: false
+    http_only: true
+    same_site: "lax"
+    domain: "localhost"
+    
+  # CSRF protection (disabled for API testing)
+  csrf:
+    enabled: false
+    
+  # Security headers (minimal)
+  headers:
+    enabled: false
+    
+  # API security (relaxed)
+  api:
+    rate_limit_per_ip: 10000
+    rate_limit_per_user: 10000
+    require_api_key: false
+    allowed_ips:
+      - "127.0.0.0/8"
+      - "10.0.0.0/8"
+      - "172.16.0.0/12"
+      - "192.168.0.0/16"
+      
+  # Test-specific security
+  test:
+    bypass_auth: false  # Keep auth for proper testing
+    mock_external_auth: true
+    test_api_keys:
+      - "test-api-key-123"
+      - "test-admin-key-456"
+
+# ===================================================================
+# EXTERNAL SERVICES (MOCKED)
+# ===================================================================
+external_services:
+  # Payment providers (mocked for testing)
+  payment_providers:
+    stripe:
+      enabled: true
+      base_url: "http://localhost:8081/mock/stripe"  # Mock server
+      api_key: "sk_test_mock_stripe_key"
+      webhook_secret: "whsec_test_mock_webhook"
+      timeout: "5s"
+      retry_attempts: 1
+      circuit_breaker:
+        enabled: false
+        
+    paypal:
+      enabled: true
+      base_url: "http://localhost:8082/mock/paypal"
+      client_id: "test_paypal_client_id"
+      client_secret: "test_paypal_client_secret"
+      timeout: "5s"
+      retry_attempts: 1
+      circuit_breaker:
+        enabled: false
+        
+    square:
+      enabled: true
+      base_url: "http://localhost:8083/mock/square"
+      access_token: "test_square_access_token"
+      application_id: "test_square_app_id"
+      timeout: "5s"
+      circuit_breaker:
+        enabled: false
+        
+  # Notification services (mocked)
+  notifications:
+    slack:
+      enabled: false
+      
+    pagerduty:
+      enabled: false
+      
+    email:
+      enabled: true
+      alert_recipients:
+        - "test@example.com"
+        
+  # Third-party APIs (mocked)
+  apis:
+    fraud_detection:
+      enabled: true
+      provider: "mock"
+      base_url: "http://localhost:8084/mock/fraud"
+      api_key: "test_fraud_api_key"
+      timeout: "2s"
+      circuit_breaker:
+        enabled: false
+        
+    kyc_verification:
+      enabled: true
+      provider: "mock"
+      base_url: "http://localhost:8085/mock/kyc"
+      api_key: "test_kyc_api_key"
+      timeout: "2s"
+      
+  # Mock server configuration
+  mock_servers:
+    enabled: true
+    base_port: 8081
+    response_delay: "100ms"
+    failure_rate: 0.05  # 5% failure rate for resilience testing
+    record_requests: true
+    playback_responses: true
+
+# ===================================================================
+# CACHE CONFIGURATION
+# ===================================================================
+cache:
+  # Default cache settings (fast expiry for testing)
+  default_ttl: "1m"
+  cleanup_interval: "30s"
+  
+  # Cache layers (simplified)
+  layers:
+    l1_memory:
+      enabled: true
+      max_size: "100MB"
+      ttl: "30s"
+      eviction_policy: "lru"
+      
+    l2_redis:
+      enabled: true
+      ttl: "1m"
+      key_prefix: "test:"
+      compression: false
+      
+    l3_cdn:
+      enabled: false
+      
+  # Cache warming (disabled)
+  warming:
+    enabled: false
+    
+  # Test-specific cache settings
+  test:
+    clear_cache_before_test: true
+    clear_cache_after_test: true
+    cache_assertions: true
+    track_cache_hits: true
+
+# ===================================================================
+# QUEUE CONFIGURATION
+# ===================================================================
+queue:
+  provider: "redis"
+  
+  # Redis queue settings (testing)
+  redis:
+    key_prefix: "test:queue:"
+    default_queue: "test_default"
+    priority_queues:
+      - "test_critical"
+      - "test_high"
+      - "test_normal"
+      - "test_low"
+      
+  # Worker settings (minimal)
+  workers:
+    count: 2
+    timeout: "30s"
+    retry_attempts: 2
+    retry_delay: "1s"
+    max_retry_delay: "5s"
+    
+  # Dead letter queue
+  dead_letter:
+    enabled: true
+    queue: "test_dead_letter"
+    max_retries: 3
+    retention: "1h"
+    
+  # Queue monitoring (disabled)
+  monitoring:
+    enabled: false
+    
+  # Test-specific queue settings
+  test:
+    synchronous_processing: true  # Process jobs immediately in tests
+    capture_jobs: true
+    job_assertions: true
+    clear_queues_before_test: true
+
+# ===================================================================
+# FILE STORAGE (LOCAL FOR TESTING)
+# ===================================================================
+storage:
+  provider: "local"
+  
+  # Local storage (testing)
+  local:
+    base_path: "./testdata/uploads"
+    create_dirs: true
+    
+  # S3 storage (mocked)
+  s3:
+    bucket: "test-bucket"
+    region: "us-east-1"
+    access_key: "test_access_key"
+    secret_key: "test_secret_key"
+    endpoint: "http://localhost:9000"  # MinIO for testing
+    force_path_style: true
+    
+    # S3 security (disabled)
+    encryption:
+      enabled: false
+      
+    # S3 lifecycle (disabled)
+    lifecycle:
+      enabled: false
+      
+  # CDN integration (disabled)
+  cdn:
+    enabled: false
+    
+  # File settings (permissive for testing)
+  max_file_size: "100MB"
+  allowed_extensions:
+    - ".jpg"
+    - ".jpeg"
+    - ".png"
+    - ".gif"
+    - ".pdf"
+    - ".csv"
+    - ".txt"
+    - ".json"
+    - ".xml"
+    
+  # Security (disabled for testing)
+  virus_scanning:
+    enabled: false
+    
+  # Test-specific storage settings
+  test:
+    cleanup_files_after_test: true
+    track_file_operations: true
+    file_assertions: true
+
+# ===================================================================
+# TEST CONFIGURATION
+# ===================================================================
+test:
+  # Test execution settings
+  execution:
+    parallel: true
+    max_parallel: 4
+    timeout: "30s"
+    retry_failed: true
+    max_retries: 2
+    
+  # Test data management
+  data:
+    fixtures_enabled: true
+    factories_enabled: true
+    seeders_enabled: true
+    cleanup_strategy: "rollback"
+    
+  # Test coverage
+  coverage:
+    enabled: true
+    threshold: 80
+    exclude_paths:
+      - "**/testdata/**"
+      - "**/mocks/**"
+      - "**/*_test.go"
+      
+  # Integration test settings
+  integration:
+    enabled: true
+    database_required: true
+    redis_required: true
+    external_services_mocked: true
+    
+  # End-to-end test settings
+  e2e:
+    enabled: true
+    browser: "headless-chrome"
+    base_url: "http://localhost:8080"
+    timeout: "60s"
+    
+  # Performance test settings
+  performance:
+    enabled: true
+    load_test_users: 10
+    duration: "30s"
+    ramp_up: "10s"
+    
+  # Security test settings
+  security:
+    enabled: true
+    vulnerability_scanning: true
+    penetration_testing: false
+    
+  # API test settings
+  api:
+    enabled: true
+    contract_testing: true
+    schema_validation: true
+    response_time_threshold: "500ms"
+    
+  # Mock settings
+  mocks:
+    enabled: true
+    record_mode: false
+    playback_mode: true
+    strict_matching: false
+    
+  # Reporting
+  reporting:
+    enabled: true
+    format: "json"
+    output_path: "./testdata/reports"
+    include_coverage: true
+    include_performance: true
+    
+  # CI/CD integration
+  ci:
+    enabled: true
+    junit_output: true
+    junit_path: "./testdata/junit.xml"
+    artifacts_path: "./testdata/artifacts"
+    
+# ===================================================================
+# FEATURE FLAGS (ALL ENABLED FOR TESTING)
+# ===================================================================
+feature_flags:
+  # Payment features (all enabled)
+  payments:
+    enable_crypto: true
+    enable_bnpl: true
+    enable_recurring: true
+    enable_installments: true
+    enable_refunds: true
+    enable_partial_refunds: true
+    
+  # Security features (all enabled)
+  security:
+    enable_2fa: true
+    enable_biometric: true
+    enable_device_fingerprinting: true
+    enable_fraud_detection: true
+    enable_risk_scoring: true
+    
+  # Business features (all enabled)
+  business:
+    enable_multi_merchant: true
+    enable_marketplace: true
+    enable_white_label: true
+    enable_api_access: true
+    enable_webhooks: true
+    
+  # UI features (all enabled)
+  ui:
+    enable_dark_mode: true
+    enable_mobile_app: true
+    enable_progressive_web_app: true
+    enable_real_time_notifications: true
+    
+  # Testing-specific features
+  testing:
+    enable_test_mode: true
+    enable_debug_endpoints: true
+    enable_mock_responses: true
+    enable_test_data_generation: true
+    enable_performance_monitoring: true
+    enable_memory_profiling: true
+    enable_request_logging: true
+    enable_response_validation: true

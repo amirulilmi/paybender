@@ -1,0 +1,604 @@
+# Staging Environment Configuration
+# Payment Gateway Aggregator Platform - Pre-Production Testing
+# Balanced configuration for testing with moderate security
+
+# ===================================================================
+# APPLICATION CONFIGURATION
+# ===================================================================
+app:
+  name: "payment-gateway-aggregator"
+  version: "1.0.0"
+  environment: "staging"
+  debug: false
+  log_level: "info"
+  timezone: "UTC"
+  locale: "en"
+  
+  # Feature flags for staging
+  features:
+    enable_swagger: true
+    enable_profiler: false
+    enable_metrics: true
+    enable_tracing: true
+    enable_hot_reload: false
+    enable_debug_routes: false
+    enable_mock_payments: true
+    enable_test_webhooks: true
+
+# ===================================================================
+# SERVER CONFIGURATION
+# ===================================================================
+server:
+  host: "0.0.0.0"
+  port: 8080
+  read_timeout: "30s"
+  write_timeout: "30s"
+  idle_timeout: "120s"
+  shutdown_timeout: "15s"
+  max_header_bytes: 1048576  # 1MB
+  
+  # CORS settings for staging
+  cors:
+    allowed_origins:
+      - "https://staging-frontend.payment-gateway.com"
+      - "https://staging-admin.payment-gateway.com"
+      - "https://staging-api.payment-gateway.com"
+    allowed_methods:
+      - "GET"
+      - "POST"
+      - "PUT"
+      - "DELETE"
+      - "PATCH"
+      - "OPTIONS"
+    allowed_headers:
+      - "Authorization"
+      - "Content-Type"
+      - "X-Requested-With"
+      - "X-CSRF-Token"
+      - "X-API-Key"
+    allow_credentials: true
+    max_age: 86400
+  
+  # Rate limiting (moderate for staging)
+  rate_limit:
+    enabled: true
+    requests_per_minute: 500
+    burst: 50
+    
+  # TLS settings (enabled for staging)
+  tls:
+    enabled: true
+    cert_file: "/etc/ssl/certs/staging.crt"
+    key_file: "/etc/ssl/private/staging.key"
+    min_version: "1.2"
+    cipher_suites:
+      - "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384"
+      - "TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305"
+      - "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256"
+
+# ===================================================================
+# DATABASE CONFIGURATION
+# ===================================================================
+database:
+  driver: "postgres"
+  host: "staging-db.payment-gateway.internal"
+  port: 5432
+  name: "payment_gateway_staging"
+  username: "${DB_USERNAME}"
+  password: "${DB_PASSWORD}"
+  sslmode: "require"
+  timezone: "UTC"
+  
+  # Connection pool settings (moderate)
+  pool:
+    max_open_connections: 50
+    max_idle_connections: 20
+    connection_max_lifetime: "2h"
+    connection_max_idle_time: "1h"
+  
+  # Migration settings
+  migration:
+    enabled: true
+    path: "./migrations"
+    table: "schema_migrations"
+  
+  # Query logging (limited for staging)
+  logging:
+    enabled: true
+    slow_query_threshold: "500ms"
+    log_level: "warn"
+
+# ===================================================================
+# REDIS CONFIGURATION
+# ===================================================================
+redis:
+  host: "staging-redis.payment-gateway.internal"
+  port: 6379
+  password: "${REDIS_PASSWORD}"
+  database: 0
+  
+  # Connection pool settings
+  pool:
+    max_active: 200
+    max_idle: 100
+    idle_timeout: "300s"
+    wait: true
+    max_conn_lifetime: "2h"
+  
+  # Retry settings
+  retry:
+    max_retries: 3
+    min_retry_backoff: "8ms"
+    max_retry_backoff: "512ms"
+  
+  # Timeouts
+  dial_timeout: "5s"
+  read_timeout: "3s"
+  write_timeout: "3s"
+  
+  # TLS for Redis
+  tls:
+    enabled: true
+    skip_verify: false
+    cert_file: "/etc/ssl/certs/redis-client.crt"
+    key_file: "/etc/ssl/private/redis-client.key"
+    ca_file: "/etc/ssl/certs/redis-ca.crt"
+
+# ===================================================================
+# JWT CONFIGURATION
+# ===================================================================
+jwt:
+  secret: "${JWT_SECRET}"
+  issuer: "payment-gateway-staging"
+  audience: "payment-gateway-users"
+  
+  # Token expiration (production-like)
+  access_token:
+    expiry: "1h"
+    algorithm: "HS256"
+  
+  refresh_token:
+    expiry: "7d"
+    algorithm: "HS256"
+  
+  # Security settings
+  validate_issuer: true
+  validate_audience: true
+  validate_expiry: true
+  clock_skew: "1m"
+
+# ===================================================================
+# EMAIL CONFIGURATION
+# ===================================================================
+email:
+  provider: "smtp"
+  
+  # Staging SMTP settings
+  smtp:
+    host: "smtp.staging.payment-gateway.com"
+    port: 587
+    username: "${SMTP_USERNAME}"
+    password: "${SMTP_PASSWORD}"
+    encryption: "tls"
+    auth_method: "plain"
+  
+  # Email settings
+  from_address: "noreply@staging.payment-gateway.com"
+  from_name: "Payment Gateway Staging"
+  reply_to: "support@staging.payment-gateway.com"
+  
+  # Template settings
+  templates:
+    path: "./templates/email"
+    cache: true
+  
+  # Staging settings
+  debug: false
+  dry_run: false
+  
+  # Rate limiting
+  rate_limit:
+    enabled: true
+    per_minute: 100
+    per_hour: 1000
+
+# ===================================================================
+# LOGGING CONFIGURATION
+# ===================================================================
+logging:
+  level: "info"
+  format: "json"
+  output: "stdout"
+  
+  # File logging for staging
+  file:
+    enabled: true
+    path: "/var/log/payment-gateway/app.log"
+    max_size: 500  # MB
+    max_backups: 10
+    max_age: 30  # days
+    compress: true
+  
+  # Structured logging
+  fields:
+    service: "payment-gateway"
+    environment: "staging"
+    version: "1.0.0"
+    datacenter: "us-east-1"
+  
+  # Log sampling (reduce log volume)
+  sampling:
+    enabled: true
+    initial: 100
+    thereafter: 100
+
+# ===================================================================
+# MONITORING & OBSERVABILITY
+# ===================================================================
+monitoring:
+  # Metrics
+  metrics:
+    enabled: true
+    path: "/metrics"
+    namespace: "payment_gateway"
+    subsystem: "api"
+    
+    # Prometheus settings
+    prometheus:
+      enabled: true
+      push_gateway: "http://prometheus-pushgateway.monitoring.svc.cluster.local:9091"
+      job_name: "payment-gateway-staging"
+  
+  # Health checks
+  health:
+    enabled: true
+    path: "/health"
+    detailed: false  # Hide sensitive info in staging
+  
+  # Profiling (disabled for staging)
+  profiling:
+    enabled: false
+    path: "/debug/pprof"
+  
+  # Tracing
+  tracing:
+    enabled: true
+    jaeger:
+      endpoint: "http://jaeger-collector.monitoring.svc.cluster.local:14268/api/traces"
+      service_name: "payment-gateway-staging"
+      sampler_type: "probabilistic"
+      sampler_param: 0.1  # 10% sampling
+  
+  # APM
+  apm:
+    enabled: true
+    service_name: "payment-gateway-staging"
+    environment: "staging"
+
+# ===================================================================
+# SECURITY CONFIGURATION
+# ===================================================================
+security:
+  # Encryption (production-grade)
+  encryption:
+    key: "${ENCRYPTION_KEY}"
+    algorithm: "AES-256-GCM"
+  
+  # Password hashing
+  password:
+    bcrypt_cost: 12
+  
+  # Session settings
+  session:
+    name: "payment_gateway_session"
+    secret: "${SESSION_SECRET}"
+    max_age: 86400  # 24 hours
+    secure: true    # HTTPS only
+    http_only: true
+    same_site: "strict"
+  
+  # CSRF protection
+  csrf:
+    enabled: true
+    secret: "${CSRF_SECRET}"
+    cookie_name: "csrf_token"
+    header_name: "X-CSRF-Token"
+    
+  # Security headers
+  headers:
+    enabled: true
+    hsts_max_age: 31536000  # 1 year
+    content_type_nosniff: true
+    frame_deny: true
+    xss_protection: true
+  
+  # API security
+  api:
+    rate_limit_per_ip: 1000
+    rate_limit_per_user: 5000
+    require_api_key: true
+    allowed_ips: []
+
+# ===================================================================
+# EXTERNAL SERVICES
+# ===================================================================
+external_services:
+  # Payment providers (sandbox/staging endpoints)
+  payment_providers:
+    stripe:
+      enabled: true
+      base_url: "https://api.stripe.com"
+      api_key: "${STRIPE_API_KEY}"
+      webhook_secret: "${STRIPE_WEBHOOK_SECRET}"
+      timeout: "30s"
+      retry_attempts: 3
+    
+    paypal:
+      enabled: true
+      base_url: "https://api.sandbox.paypal.com"
+      client_id: "${PAYPAL_CLIENT_ID}"
+      client_secret: "${PAYPAL_CLIENT_SECRET}"
+      timeout: "30s"
+      retry_attempts: 3
+    
+    square:
+      enabled: true
+      base_url: "https://connect.squareupsandbox.com"
+      access_token: "${SQUARE_ACCESS_TOKEN}"
+      application_id: "${SQUARE_APPLICATION_ID}"
+      timeout: "30s"
+  
+  # Notification services
+  notifications:
+    slack:
+      enabled: true
+      webhook_url: "${SLACK_WEBHOOK_URL}"
+      channel: "#staging-alerts"
+    
+    email:
+      enabled: true
+      alert_recipients:
+        - "devops@payment-gateway.com"
+        - "staging-alerts@payment-gateway.com"
+  
+  # Third-party APIs
+  apis:
+    fraud_detection:
+      enabled: true
+      base_url: "https://api.frauddetection.com"
+      api_key: "${FRAUD_API_KEY}"
+      timeout: "10s"
+    
+    kyc_verification:
+      enabled: true
+      base_url: "https://api.kycverification.com"
+      api_key: "${KYC_API_KEY}"
+      timeout: "15s"
+
+# ===================================================================
+# CACHE CONFIGURATION
+# ===================================================================
+cache:
+  # Default cache settings
+  default_ttl: "2h"
+  cleanup_interval: "30m"
+  
+  # Cache layers
+  layers:
+    memory:
+      enabled: true
+      max_size: "500MB"
+      ttl: "15m"
+    
+    redis:
+      enabled: true
+      ttl: "2h"
+      key_prefix: "pg:staging:"
+  
+  # Cache warming
+  warming:
+    enabled: true
+    strategies:
+      - "user_preferences"
+      - "payment_methods"
+      - "exchange_rates"
+
+# ===================================================================
+# QUEUE CONFIGURATION
+# ===================================================================
+queue:
+  provider: "redis"
+  
+  # Redis queue settings
+  redis:
+    key_prefix: "queue:staging:"
+    default_queue: "default"
+    
+  # Worker settings
+  workers:
+    count: 5
+    timeout: "60s"
+    retry_attempts: 5
+    retry_delay: "10s"
+    
+  # Queue monitoring
+  monitoring:
+    enabled: true
+    metrics_interval: "30s"
+    alert_threshold: 1000
+
+# ===================================================================
+# FILE STORAGE
+# ===================================================================
+storage:
+  provider: "s3"
+  
+  # S3 storage for staging
+  s3:
+    bucket: "payment-gateway-staging-uploads"
+    region: "us-east-1"
+    access_key: "${AWS_ACCESS_KEY_ID}"
+    secret_key: "${AWS_SECRET_ACCESS_KEY}"
+    endpoint: ""
+    force_path_style: false
+    
+  # File settings
+  max_file_size: "50MB"
+  allowed_extensions:
+    - ".jpg"
+    - ".jpeg"
+    - ".png"
+    - ".pdf"
+    - ".csv"
+    - ".xlsx"
+    - ".docx"
+  
+  # Security
+  virus_scanning:
+    enabled: true
+    quarantine_bucket: "payment-gateway-staging-quarantine"
+
+# ===================================================================
+# DATABASE BACKUP
+# ===================================================================
+backup:
+  enabled: true
+  
+  # Backup schedule
+  schedule:
+    daily: "02:00"
+    weekly: "sunday 03:00"
+    
+  # Retention policy
+  retention:
+    daily: 7
+    weekly: 4
+    monthly: 3
+    
+  # Storage
+  storage:
+    provider: "s3"
+    bucket: "payment-gateway-staging-backups"
+    encryption: true
+
+# ===================================================================
+# COMPLIANCE & AUDIT
+# ===================================================================
+compliance:
+  # Audit logging
+  audit:
+    enabled: true
+    log_all_requests: true
+    log_sensitive_data: false
+    retention_days: 90
+    
+  # PCI DSS compliance
+  pci:
+    enabled: true
+    mask_card_numbers: true
+    log_card_access: true
+    
+  # GDPR compliance
+  gdpr:
+    enabled: true
+    data_retention_days: 365
+    anonymization_enabled: true
+
+# ===================================================================
+# PERFORMANCE OPTIMIZATION
+# ===================================================================
+performance:
+  # Connection pooling
+  connection_pools:
+    database:
+      max_connections: 50
+      min_connections: 10
+    
+    redis:
+      max_connections: 100
+      min_connections: 20
+  
+  # Caching strategies
+  caching:
+    aggressive_caching: true
+    cache_warming: true
+    
+  # Request optimization
+  request:
+    compression: true
+    keep_alive: true
+    max_request_size: "10MB"
+
+# ===================================================================
+# DISASTER RECOVERY
+# ===================================================================
+disaster_recovery:
+  # Failover settings
+  failover:
+    enabled: true
+    health_check_interval: "30s"
+    failure_threshold: 3
+    
+  # Backup database
+  backup_database:
+    enabled: true
+    host: "staging-db-backup.payment-gateway.internal"
+    sync_interval: "5m"
+    
+  # Cross-region replication
+  replication:
+    enabled: false  # Disabled for staging
+    regions: []
+
+# ===================================================================
+# LOCALIZATION
+# ===================================================================
+localization:
+  default_language: "en"
+  supported_languages:
+    - "en"
+    - "es"
+    - "fr"
+    - "de"
+    - "ja"
+    - "zh"
+  
+  # Translation files
+  translations:
+    path: "./locales"
+    format: "json"
+    fallback: "en"
+    cache: true
+    
+  # Currency support
+  currencies:
+    default: "USD"
+    supported:
+      - "USD"
+      - "EUR"
+      - "GBP"
+      - "JPY"
+      - "CAD"
+      - "AUD"
+
+# ===================================================================
+# FEATURE FLAGS
+# ===================================================================
+feature_flags:
+  # Payment features
+  payments:
+    enable_crypto: false
+    enable_bnpl: true
+    enable_recurring: true
+    
+  # Security features
+  security:
+    enable_2fa: true
+    enable_biometric: false
+    enable_device_fingerprinting: true
+    
+  # UI features
+  ui:
+    enable_dark_mode: true
+    enable_mobile_app: true
+    enable_progressive_web_app: true

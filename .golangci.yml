@@ -1,0 +1,517 @@
+# GolangCI-Lint Configuration
+# Production-grade linting rules for payment gateway aggregator platform
+# Zero tolerance for code quality issues
+
+run:
+  # Timeout for analysis, set to 10m to allow thorough checking
+  timeout: 10m
+  
+  # Exit code when at least one issue was found
+  issues-exit-code: 1
+  
+  # Include test files in analysis
+  tests: true
+  
+  # Allow multiple parallel golangci-lint instances running
+  allow-parallel-runners: true
+  
+  # Skip directories
+  skip-dirs:
+    - vendor
+    - .git
+    - bin
+    - tmp
+    - build
+    - dist
+  
+  # Skip files
+  skip-files:
+    - ".*\\.pb\\.go$"
+    - ".*\\.gen\\.go$"
+    - "wire_gen\\.go$"
+    - "mock_.*\\.go$"
+
+# Output configuration
+output:
+  # Format: colored-line-number|line-number|json|tab|checkstyle|code-climate|junit-xml|github-actions
+  format: colored-line-number
+  
+  # Print lines of code with issue
+  print-issued-lines: true
+  
+  # Print linter name in the end of issue text
+  print-linter-name: true
+  
+  # Make issues output unique by line
+  uniq-by-line: true
+  
+  # Add a prefix to the output file references
+  path-prefix: ""
+  
+  # Sort results by: filepath, line and column
+  sort-results: true
+
+# Linters configuration
+linters-settings:
+  # Cyclomatic complexity
+  cyclop:
+    max-complexity: 15
+    package-average: 10.0
+    skip-tests: false
+  
+  # Duplicate code detection
+  dupl:
+    threshold: 100
+  
+  # Error handling
+  errcheck:
+    check-type-assertions: true
+    check-blank: true
+    exclude-functions:
+      - io/ioutil.ReadFile
+      - io.Copy(*bytes.Buffer)
+      - io.Copy(os.Stdout)
+  
+  # Error wrapping
+  errorlint:
+    errorf: true
+    asserts: true
+    comparison: true
+  
+  # Exhaustive switch statements
+  exhaustive:
+    check-generated: false
+    default-signifies-exhaustive: false
+  
+  # Function length
+  funlen:
+    lines: 80
+    statements: 50
+  
+  # Cognitive complexity
+  gocognit:
+    min-complexity: 20
+  
+  # Cyclomatic complexity (alternative)
+  gocyclo:
+    min-complexity: 15
+  
+  # Documentation comments
+  godot:
+    scope: declarations
+    exclude:
+      - "^fixme:"
+      - "^todo:"
+    period: true
+    capital: true
+  
+  # Go formatting
+  gofmt:
+    simplify: true
+  
+  # Go imports
+  goimports:
+    local-prefixes: github.com/your-org/golang-devlab-boilerplate
+  
+  # Magic numbers
+  gomnd:
+    settings:
+      mnd:
+        checks:
+          - argument
+          - case
+          - condition
+          - operation
+          - return
+          - assign
+        ignored-numbers: 0,1,2,3
+        ignored-functions: strings.SplitN
+  
+  # Security audit
+  gosec:
+    severity: "low"
+    confidence: "low"
+    excludes:
+      - G104 # Audit errors not checked
+    config:
+      G306: "0600"
+      G302: "0600"
+  
+  # Simplifications
+  gosimple:
+    go: "1.21"
+    checks: ["all"]
+  
+  # Unused code
+  govet:
+    check-shadowing: true
+    settings:
+      printf:
+        funcs:
+          - (github.com/golangci/golangci-lint/pkg/logutils.Log).Infof
+          - (github.com/golangci/golangci-lint/pkg/logutils.Log).Warnf
+          - (github.com/golangci/golangci-lint/pkg/logutils.Log).Errorf
+          - (github.com/golangci/golangci-lint/pkg/logutils.Log).Fatalf
+    enable:
+      - atomicalign
+      - deepequalerrors
+      - fieldalignment
+      - findcall
+      - nilness
+      - reflectvaluecompare
+      - shadow
+      - sortslice
+      - timeformat
+      - unusedwrite
+  
+  # Interface compliance
+  ireturn:
+    allow:
+      - anon
+      - error
+      - empty
+      - stdlib
+      - (or|er)$
+  
+  # Line length
+  lll:
+    line-length: 120
+    tab-width: 4
+  
+  # Maintainability index
+  maintidx:
+    under: 20
+  
+  # Naming conventions
+  nakedret:
+    max-func-lines: 30
+  
+  # Nested if statements
+  nestif:
+    min-complexity: 5
+  
+  # Nil checks
+  nilnil:
+    checked-types:
+      - ptr
+      - func
+      - iface
+      - map
+      - chan
+  
+  # Package naming
+  nolintlint:
+    allow-leading-space: true
+    allow-unused: false
+    require-explanation: true
+    require-specific: true
+  
+  # Preallocation
+  prealloc:
+    simple: true
+    range-loops: true
+    for-loops: false
+  
+  # Predeclared identifiers
+  predeclared:
+    ignore: ""
+    q: false
+  
+  # Revive linter
+  revive:
+    min-confidence: 0
+    rules:
+      - name: atomic
+      - name: line-length-limit
+        arguments: [120]
+      - name: argument-limit
+        arguments: [8]
+      - name: cyclomatic
+        arguments: [15]
+      - name: max-public-structs
+        arguments: [10]
+      - name: file-header
+        disabled: true
+      - name: empty-block
+      - name: superfluous-else
+      - name: confusing-naming
+      - name: get-return
+      - name: modifies-parameter
+      - name: confusing-results
+      - name: deep-exit
+      - name: unused-parameter
+      - name: unreachable-code
+      - name: flag-parameter
+      - name: unnecessary-stmt
+      - name: struct-tag
+      - name: modifies-value-receiver
+      - name: constant-logical-expr
+      - name: bool-literal-in-expr
+      - name: redefines-builtin-id
+      - name: imports-blacklist
+      - name: range-val-in-closure
+      - name: range-val-address
+      - name: waitgroup-by-value
+      - name: atomic
+      - name: empty-lines
+      - name: call-to-gc
+      - name: duplicated-imports
+      - name: import-shadowing
+      - name: bare-return
+      - name: unused-receiver
+      - name: unhandled-error
+        arguments:
+          - "fmt.Printf"
+          - "fmt.Print"
+          - "fmt.Println"
+      - name: cognitive-complexity
+        arguments: [20]
+  
+  # Static check
+  staticcheck:
+    go: "1.21"
+    checks: ["all"]
+  
+  # Struct tag validation
+  tagliatelle:
+    case:
+      rules:
+        json: snake
+        yaml: snake
+        xml: snake
+        bson: snake
+        avro: snake
+        mapstructure: snake
+  
+  # Test package naming
+  testpackage:
+    skip-regexp: (export|internal)_test\\.go
+  
+  # Unused code detection
+  unused:
+    go: "1.21"
+  
+  # Variable naming
+  varnamelen:
+    min-name-length: 2
+    ignore-names:
+      - err
+      - id
+      - ip
+      - db
+      - tx
+      - ok
+      - wg
+      - mu
+    ignore-decls:
+      - c echo.Context
+      - t testing.T
+      - f *foo.Bar
+      - e error
+      - i int
+      - const C
+      - T any
+      - m map[string]int
+  
+  # Whitespace
+  whitespace:
+    multi-if: false
+    multi-func: false
+
+# Enabled linters
+linters:
+  disable-all: true
+  enable:
+    # Enabled by default
+    - errcheck
+    - gosimple
+    - govet
+    - ineffassign
+    - staticcheck
+    - typecheck
+    - unused
+    
+    # Additional production-grade linters
+    - asciicheck
+    - bidichk
+    - bodyclose
+    - containedctx
+    - contextcheck
+    - cyclop
+    - decorder
+    - depguard
+    - dogsled
+    - dupl
+    - durationcheck
+    - errname
+    - errorlint
+    - execinquery
+    - exhaustive
+    - exportloopref
+    - forbidigo
+    - forcetypeassert
+    - funlen
+    - gci
+    - gochecknoglobals
+    - gochecknoinits
+    - gocognit
+    - goconst
+    - gocritic
+    - gocyclo
+    - godot
+    - godox
+    - goerr113
+    - gofmt
+    - gofumpt
+    - goheader
+    - goimports
+    - gomnd
+    - gomoddirectives
+    - gomodguard
+    - goprintffuncname
+    - gosec
+    - grouper
+    - importas
+    - interfacebloat
+    - ireturn
+    - lll
+    - loggercheck
+    - maintidx
+    - makezero
+    - misspell
+    - nakedret
+    - nestif
+    - nilerr
+    - nilnil
+    - nlreturn
+    - noctx
+    - nolintlint
+    - nonamedreturns
+    - nosprintfhostport
+    - prealloc
+    - predeclared
+    - promlinter
+    - reassign
+    - revive
+    - rowserrcheck
+    - sqlclosecheck
+    - stylecheck
+    - tagliatelle
+    - tenv
+    - testableexamples
+    - testpackage
+    - thelper
+    - tparallel
+    - unconvert
+    - unparam
+    - usestdlibvars
+    - varnamelen
+    - wastedassign
+    - whitespace
+    - wrapcheck
+    - wsl
+
+# Issues configuration
+issues:
+  # List of regexps of issue texts to exclude
+  exclude:
+    # Exclude some linters from running on tests files
+    - "G404: Use of weak random number generator" # Acceptable in tests
+    - "G101: Potential hardcoded credentials" # False positives in tests
+  
+  # Excluding configuration per-path, per-linter, per-text and per-source
+  exclude-rules:
+    # Exclude some linters from running on tests files
+    - path: _test\\.go
+      linters:
+        - gomnd
+        - goconst
+        - funlen
+        - gocognit
+        - gocyclo
+        - lll
+        - dupl
+        - gosec
+        - maintidx
+    
+    # Exclude some linters from running on generated files
+    - path: \\.pb\\.go
+      linters:
+        - lll
+        - gochecknoglobals
+        - gochecknoinits
+    
+    # Exclude some linters from running on wire files
+    - path: wire\\.go
+      linters:
+        - unused
+    
+    # Exclude some linters from running on main files
+    - path: cmd/
+      linters:
+        - gochecknoinits
+        - gochecknoglobals
+    
+    # Exclude magic number checks for HTTP status codes
+    - text: "Magic number: (200|201|400|401|403|404|500)"
+      linters:
+        - gomnd
+    
+    # Exclude magic number checks for common ports
+    - text: "Magic number: (80|443|8080|3000|5432|6379)"
+      linters:
+        - gomnd
+  
+  # Independently of option `exclude` we use default exclude patterns
+  exclude-use-default: false
+  
+  # If set to true exclude and exclude-rules regular expressions become case sensitive
+  exclude-case-sensitive: false
+  
+  # The list of ids of default excludes to include or disable
+  include:
+    - EXC0002 # disable excluding of issues about comments from golint
+    - EXC0003 # disable excluding of issues about comments from revive
+    - EXC0004 # disable excluding of issues about comments from gocritic
+    - EXC0005 # disable excluding of issues about comments from staticcheck
+  
+  # Maximum issues count per one linter
+  max-issues-per-linter: 0
+  
+  # Maximum count of issues with the same text
+  max-same-issues: 0
+  
+  # Show only new issues: if there are unstaged changes or untracked files
+  new: false
+  
+  # Show only new issues created after git revision
+  new-from-rev: ""
+  
+  # Show only new issues created in git patch with set file path
+  new-from-patch: ""
+  
+  # Fix found issues (if it's supported by the linter)
+  fix: false
+
+# Severity configuration
+severity:
+  # Default severity for issues
+  default-severity: error
+  
+  # If set to true severity-rules regular expressions become case sensitive
+  case-sensitive: false
+  
+  # Rules for severity levels
+  rules:
+    - linters:
+        - dupl
+        - gomnd
+        - goconst
+      severity: warning
+    
+    - linters:
+        - gosec
+        - errcheck
+        - staticcheck
+        - govet
+      severity: error

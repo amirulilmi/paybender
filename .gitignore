@@ -1,0 +1,287 @@
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool, specifically when used with LiteIDE
+*.out
+
+# Dependency directories (remove the comment below to include it)
+# vendor/
+
+# Go workspace file
+go.work
+go.work.sum
+
+# Build output
+build/
+dist/
+bin/
+*.tar.gz
+*.zip
+
+# Environment files
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+.env.staging
+
+# Configuration files with secrets
+config.yaml
+config.yml
+config.json
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.cer
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Log files
+*.log
+logs/
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# JetBrains IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Visual Studio Code
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Vim
+*.swp
+*.swo
+*~
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list
+tramp
+.\#*
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Atom
+.atom/
+
+# Operating System files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+
+# Coverage reports
+coverage.txt
+coverage.html
+coverage.out
+*.cover
+
+# Profiling data
+*.prof
+*.pprof
+cpu.prof
+mem.prof
+
+# Air live reload
+tmp/
+
+# Docker
+.dockerignore
+docker-compose.override.yml
+
+# Kubernetes
+*.kubeconfig
+
+# Terraform
+*.tfstate
+*.tfstate.*
+*.tfvars
+.terraform/
+.terraform.lock.hcl
+
+# Helm
+*.tgz
+
+# Security and secrets
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+secrets/
+credentials/
+.secrets
+.credentials
+
+# Backup files
+*.bak
+*.backup
+*.old
+
+# Cache directories
+.cache/
+cache/
+
+# Node.js (if using for frontend)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.yarn-integrity
+
+# Python (if using for scripts)
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Migration files (keep structure, ignore data)
+migrations/data/
+
+# Test artifacts
+testdata/fixtures/
+test-results/
+
+# Monitoring and observability
+jaeger-ui/
+prometheus-data/
+grafana-data/
+
+# Local development
+local/
+dev/
+.local
+
+# Documentation build
+docs/_build/
+docs/site/
+
+# Vendor directory (uncomment if not using Go modules)
+# vendor/
+
+# Air tmp directory
+tmp/
+
+# Wire generated files (keep in repo for production)
+# wire_gen.go
+
+# Mockery generated files (keep in repo)
+# mocks/
+
+# Swagger generated files
+docs/swagger.json
+docs/swagger.yaml
+
+# Performance test results
+benchmarks/
+load-test-results/
+
+# Security scan results
+security-reports/
+vulnerability-reports/
+
+# Backup and recovery
+backups/
+dumps/
+
+# Local scripts
+local-scripts/
+dev-scripts/
+
+# IDE specific
+.fleet/
+.nova/
+
+# Go specific
+# Compiled Object files, Static and Dynamic libs (Shared Objects)
+*.o
+*.a
+*.so
+
+# Folders
+_obj
+_test
+
+# Architecture specific extensions/prefixes
+*.[568vq]
+[568vq].out
+
+*.cgo1.go
+*.cgo2.c
+_cgo_defun.c
+_cgo_gotypes.go
+_cgo_export.*
+
+_testmain.go
+
+# Output of the go coverage tool
+*.out
+
+# Go workspace file
+go.work
+
+# Air
+.air.toml.local
+
+# Local environment overrides
+.env.override
+.env.*.local

@@ -1,0 +1,2634 @@
+basePath: /
+definitions:
+  github_com_golang-devlab-boilerplate_internal_application_dto_request.AssignRolesRequest:
+    properties:
+      replace:
+        description: Replace existing roles (true) or add to existing (false)
+        example: false
+        type: boolean
+      role_ids:
+        description: Role IDs to assign
+        example:
+        - '["550e8400-e29b-41d4-a716-446655440001"]'
+        items:
+          type: string
+        minItems: 1
+        type: array
+      user_id:
+        description: User ID to assign roles to
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+    required:
+    - role_ids
+    - user_id
+    type: object
+  github_com_golang-devlab-boilerplate_internal_application_dto_request.BulkUserOperationRequest:
+    properties:
+      operation:
+        description: Operation to perform
+        enum:
+        - activate
+        - deactivate
+        - suspend
+        - delete
+        - export
+        example: activate
+        type: string
+      reason:
+        description: Reason for the operation
+        example: Bulk operation for new employees
+        maxLength: 500
+        type: string
+      user_ids:
+        description: User IDs to operate on
+        example:
+        - '["550e8400-e29b-41d4-a716-446655440000"]'
+        items:
+          type: string
+        maxItems: 1000
+        minItems: 1
+        type: array
+    required:
+    - operation
+    - user_ids
+    type: object
+  github_com_golang-devlab-boilerplate_internal_application_dto_request.ChangePasswordRequest:
+    properties:
+      current_password:
+        description: CurrentPassword for verification
+        example: CurrentPassword123!
+        maxLength: 128
+        minLength: 8
+        type: string
+      new_password:
+        description: NewPassword for the account
+        example: NewSecurePassword123!
+        maxLength: 128
+        minLength: 8
+        type: string
+      new_password_confirm:
+        description: NewPasswordConfirm must match new password
+        example: NewSecurePassword123!
+        type: string
+    required:
+    - current_password
+    - new_password
+    - new_password_confirm
+    type: object
+  github_com_golang-devlab-boilerplate_internal_application_dto_request.CreateUserRequest:
+    properties:
+      address:
+        description: Address (optional)
+        example: 123 Main St, City, State 12345
+        maxLength: 500
+        type: string
+      avatar:
+        description: Avatar URL (optional)
+        example: https://example.com/avatar.jpg
+        maxLength: 500
+        type: string
+      bio:
+        description: Bio description (optional)
+        example: Software developer with 5 years of experience
+        maxLength: 1000
+        type: string
+      birth_date:
+        description: Birth date (optional)
+        example: "1990-01-01T00:00:00Z"
+        type: string
+      display_name:
+        description: DisplayName for the user (optional)
+        example: John Doe
+        maxLength: 200
+        type: string
+      email:
+        description: Email address for the new user
+        example: john.doe@example.com
+        maxLength: 255
+        type: string
+      email_verified:
+        description: Email verification status
+        example: false
+        type: boolean
+      first_name:
+        description: FirstName of the user
+        example: John
+        maxLength: 50
+        minLength: 1
+        type: string
+      force_password_change:
+        description: Force password change on first login
+        example: false
+        type: boolean
+      gender:
+        description: Gender (optional)
+        enum:
+        - male
+        - female
+        - other
+        - prefer_not_to_say
+        example: male
+        type: string
+      last_name:
+        description: LastName of the user
+        example: Doe
+        maxLength: 50
+        minLength: 1
+        type: string
+      organization_id:
+        description: Organization ID (optional)
+        example: 550e8400-e29b-41d4-a716-446655440002
+        type: string
+      password:
+        description: Password for the new user
+        example: SecurePassword123!
+        maxLength: 128
+        minLength: 8
+        type: string
+      password_confirm:
+        description: PasswordConfirm must match password
+        example: SecurePassword123!
+        type: string
+      permission_ids:
+        description: Permission IDs to assign to the user
+        example:
+        - '["550e8400-e29b-41d4-a716-446655440001"]'
+        items:
+          type: string
+        type: array
+      phone:
+        description: Phone number (optional)
+        example: "+1234567890"
+        type: string
+      preferences:
+        allOf:
+        - $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.UserPreferencesRequest'
+        description: User preferences
+      role_ids:
+        description: Role IDs to assign to the user
+        example:
+        - '["550e8400-e29b-41d4-a716-446655440000"]'
+        items:
+          type: string
+        type: array
+      send_welcome_email:
+        description: Send welcome email
+        example: true
+        type: boolean
+      status:
+        allOf:
+        - $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.UserStatus'
+        description: User status
+        enum:
+        - active
+        - inactive
+        - suspended
+        - pending
+        - deleted
+        example: active
+      type:
+        allOf:
+        - $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.UserType'
+        description: User type
+        enum:
+        - regular
+        - admin
+        - system
+        - guest
+        example: regular
+      username:
+        description: Username for the new user
+        example: johndoe
+        maxLength: 50
+        minLength: 3
+        type: string
+      website:
+        description: Website URL (optional)
+        example: https://johndoe.com
+        maxLength: 500
+        type: string
+    required:
+    - email
+    - first_name
+    - last_name
+    - password
+    - password_confirm
+    - status
+    - type
+    - username
+    type: object
+  github_com_golang-devlab-boilerplate_internal_application_dto_request.ForgotPasswordRequest:
+    properties:
+      captcha_token:
+        description: CaptchaToken for bot protection
+        example: captcha_token_here
+        minLength: 10
+        type: string
+      email:
+        description: Email to send reset link to
+        example: user@example.com
+        maxLength: 255
+        type: string
+    required:
+    - email
+    type: object
+  github_com_golang-devlab-boilerplate_internal_application_dto_request.LoginRequest:
+    properties:
+      captcha_token:
+        description: CaptchaToken for bot protection
+        example: captcha_token_here
+        minLength: 10
+        type: string
+      device_id:
+        description: DeviceID for device tracking
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      device_name:
+        description: DeviceName for user-friendly device identification
+        example: Chrome on MacBook Pro
+        maxLength: 100
+        type: string
+      device_type:
+        description: DeviceType for device categorization
+        enum:
+        - web
+        - mobile
+        - desktop
+        - tablet
+        example: web
+        type: string
+      identifier:
+        description: Identifier can be email or username
+        example: user@example.com
+        maxLength: 255
+        minLength: 3
+        type: string
+      password:
+        description: Password for authentication
+        example: SecurePassword123!
+        maxLength: 128
+        minLength: 8
+        type: string
+      remember_me:
+        description: RememberMe extends session duration
+        example: false
+        type: boolean
+    required:
+    - identifier
+    - password
+    type: object
+  github_com_golang-devlab-boilerplate_internal_application_dto_request.LogoutRequest:
+    properties:
+      device_id:
+        description: DeviceID for device-specific logout
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      logout_all:
+        description: LogoutAll indicates whether to logout from all devices
+        example: false
+        type: boolean
+      refresh_token:
+        description: RefreshToken to invalidate (optional)
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+    type: object
+  github_com_golang-devlab-boilerplate_internal_application_dto_request.RefreshTokenRequest:
+    properties:
+      device_id:
+        description: DeviceID for device validation
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      refresh_token:
+        description: RefreshToken to exchange for new access token
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+    required:
+    - refresh_token
+    type: object
+  github_com_golang-devlab-boilerplate_internal_application_dto_request.RegisterRequest:
+    properties:
+      accept_privacy:
+        description: AcceptPrivacy indicates acceptance of privacy policy
+        example: true
+        type: boolean
+      accept_terms:
+        description: AcceptTerms indicates acceptance of terms of service
+        example: true
+        type: boolean
+      captcha_token:
+        description: CaptchaToken for bot protection
+        example: captcha_token_here
+        minLength: 10
+        type: string
+      date_of_birth:
+        description: DateOfBirth for age verification
+        example: "1990-01-01T00:00:00Z"
+        type: string
+      email:
+        description: Email address for the new account
+        example: newuser@example.com
+        maxLength: 255
+        type: string
+      first_name:
+        description: FirstName of the user
+        example: John
+        maxLength: 50
+        minLength: 1
+        type: string
+      invite_token:
+        description: InviteToken for invitation-based registration
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+      last_name:
+        description: LastName of the user
+        example: Doe
+        maxLength: 50
+        minLength: 1
+        type: string
+      locale:
+        description: Locale preference
+        example: en-US
+        type: string
+      marketing_consent:
+        description: MarketingConsent for marketing communications
+        example: false
+        type: boolean
+      organization_id:
+        description: OrganizationID for organization-based registration
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      password:
+        description: Password for the new account
+        example: SecurePassword123!
+        maxLength: 128
+        minLength: 8
+        type: string
+      password_confirm:
+        description: PasswordConfirm must match password
+        example: SecurePassword123!
+        type: string
+      phone_number:
+        description: PhoneNumber for contact and 2FA
+        example: "+1234567890"
+        type: string
+      timezone:
+        description: Timezone preference
+        example: America/New_York
+        type: string
+      username:
+        description: Username for the new account
+        example: newuser123
+        maxLength: 50
+        minLength: 3
+        type: string
+    required:
+    - accept_privacy
+    - accept_terms
+    - email
+    - first_name
+    - last_name
+    - password
+    - password_confirm
+    - username
+    type: object
+  github_com_golang-devlab-boilerplate_internal_application_dto_request.ResetPasswordRequest:
+    properties:
+      new_password:
+        description: NewPassword for the account
+        example: NewSecurePassword123!
+        maxLength: 128
+        minLength: 8
+        type: string
+      new_password_confirm:
+        description: NewPasswordConfirm must match new password
+        example: NewSecurePassword123!
+        type: string
+      token:
+        description: Token for password reset
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+    required:
+    - new_password
+    - new_password_confirm
+    - token
+    type: object
+  github_com_golang-devlab-boilerplate_internal_application_dto_request.SuspendUserRequest:
+    properties:
+      reason:
+        description: Reason for suspension
+        example: Policy violation
+        maxLength: 500
+        minLength: 1
+        type: string
+      until:
+        description: Suspension duration (optional, if not provided, suspension is
+          indefinite)
+        example: "2024-12-31T23:59:59Z"
+        type: string
+      user_id:
+        description: User ID to suspend
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+    required:
+    - reason
+    - user_id
+    type: object
+  github_com_golang-devlab-boilerplate_internal_application_dto_request.UpdateUserRequest:
+    properties:
+      address:
+        description: Address (optional)
+        example: 123 Main St, City, State 12345
+        maxLength: 500
+        type: string
+      avatar:
+        description: Avatar URL (optional)
+        example: https://example.com/avatar.jpg
+        maxLength: 500
+        type: string
+      bio:
+        description: Bio description (optional)
+        example: Software developer with 5 years of experience
+        maxLength: 1000
+        type: string
+      birth_date:
+        description: Birth date (optional)
+        example: "1990-01-01T00:00:00Z"
+        type: string
+      display_name:
+        description: DisplayName for the user (optional)
+        example: John Doe
+        maxLength: 200
+        type: string
+      email:
+        description: Email address for the user (optional)
+        example: john.doe@example.com
+        maxLength: 255
+        type: string
+      email_verified:
+        description: Email verification status (optional)
+        example: true
+        type: boolean
+      first_name:
+        description: FirstName of the user (optional)
+        example: John
+        maxLength: 50
+        minLength: 1
+        type: string
+      gender:
+        description: Gender (optional)
+        enum:
+        - male
+        - female
+        - other
+        - prefer_not_to_say
+        example: male
+        type: string
+      last_name:
+        description: LastName of the user (optional)
+        example: Doe
+        maxLength: 50
+        minLength: 1
+        type: string
+      phone:
+        description: Phone number (optional)
+        example: "+1234567890"
+        type: string
+      preferences:
+        allOf:
+        - $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.UserPreferencesRequest'
+        description: User preferences (optional)
+      status:
+        allOf:
+        - $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.UserStatus'
+        description: User status (optional)
+        enum:
+        - active
+        - inactive
+        - suspended
+        - pending
+        - deleted
+        example: active
+      type:
+        allOf:
+        - $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.UserType'
+        description: User type (optional)
+        enum:
+        - regular
+        - admin
+        - system
+        - guest
+        example: regular
+      username:
+        description: Username for the user (optional)
+        example: johndoe
+        maxLength: 50
+        minLength: 3
+        type: string
+      website:
+        description: Website URL (optional)
+        example: https://johndoe.com
+        maxLength: 500
+        type: string
+    type: object
+  github_com_golang-devlab-boilerplate_internal_application_dto_request.UserPreferencesRequest:
+    properties:
+      language:
+        description: Language preference
+        example: en
+        type: string
+      metadata:
+        additionalProperties:
+          type: string
+        description: Custom metadata
+        example:
+          '{"custom_field"': ' "value"}'
+        type: object
+      notifications:
+        additionalProperties:
+          type: boolean
+        description: Notification preferences
+        type: object
+      theme:
+        description: Theme preference
+        enum:
+        - light
+        - dark
+        - auto
+        example: light
+        type: string
+      timezone:
+        description: Timezone preference
+        example: America/New_York
+        type: string
+      two_factor_enabled:
+        description: Two-factor authentication enabled
+        example: false
+        type: boolean
+    type: object
+  github_com_golang-devlab-boilerplate_internal_application_dto_response.ListUsersResponse:
+    properties:
+      applied_filters:
+        additionalProperties: true
+        description: Applied filters
+        type: object
+      filtered_count:
+        description: Filtered count
+        example: 150
+        type: integer
+      message:
+        description: Success message
+        example: Users retrieved successfully
+        type: string
+      pagination:
+        allOf:
+        - $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_response.PaginationResponse'
+        description: Pagination information
+      total_count:
+        description: Total count (may differ from pagination total if filtered)
+        example: 1500
+        type: integer
+      users:
+        description: List of users
+        items:
+          $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_response.UserResponse'
+        type: array
+    type: object
+  github_com_golang-devlab-boilerplate_internal_application_dto_response.PaginationResponse:
+    properties:
+      has_next:
+        description: Has next page
+        example: true
+        type: boolean
+      has_previous:
+        description: Has previous page
+        example: false
+        type: boolean
+      next_page:
+        description: Next page number (if available)
+        example: 2
+        type: integer
+      page:
+        description: Current page number
+        example: 1
+        type: integer
+      page_size:
+        description: Page size
+        example: 20
+        type: integer
+      previous_page:
+        description: Previous page number (if available)
+        example: 0
+        type: integer
+      total:
+        description: Total number of items
+        example: 1500
+        type: integer
+      total_pages:
+        description: Total number of pages
+        example: 75
+        type: integer
+    type: object
+  github_com_golang-devlab-boilerplate_internal_application_dto_response.PermissionResponse:
+    properties:
+      action:
+        description: Permission action
+        example: create
+        type: string
+      created_at:
+        description: Creation timestamp
+        example: "2024-01-01T12:00:00Z"
+        type: string
+      description:
+        description: Permission description
+        example: Allows creating new users
+        type: string
+      display_name:
+        description: Permission display name
+        example: Create Users
+        type: string
+      id:
+        description: Permission ID
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      name:
+        description: Permission name
+        example: users.create
+        type: string
+      resource:
+        description: Permission resource
+        example: users
+        type: string
+      scope:
+        description: Permission scope
+        example: organization
+        type: string
+      status:
+        description: Permission status
+        example: active
+        type: string
+      updated_at:
+        description: Last update timestamp
+        example: "2024-01-01T12:00:00Z"
+        type: string
+    type: object
+  github_com_golang-devlab-boilerplate_internal_application_dto_response.RoleResponse:
+    properties:
+      created_at:
+        description: Creation timestamp
+        example: "2024-01-01T12:00:00Z"
+        type: string
+      description:
+        description: Role description
+        example: Full system access
+        type: string
+      display_name:
+        description: Role display name
+        example: Administrator
+        type: string
+      id:
+        description: Role ID
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      name:
+        description: Role name
+        example: admin
+        type: string
+      permissions:
+        description: Role permissions (included if requested)
+        items:
+          $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_response.PermissionResponse'
+        type: array
+      status:
+        description: Role status
+        example: active
+        type: string
+      type:
+        description: Role type
+        example: system
+        type: string
+      updated_at:
+        description: Last update timestamp
+        example: "2024-01-01T12:00:00Z"
+        type: string
+    type: object
+  github_com_golang-devlab-boilerplate_internal_application_dto_response.UserPreferencesResponse:
+    properties:
+      language:
+        description: Language preference
+        example: en
+        type: string
+      metadata:
+        additionalProperties:
+          type: string
+        description: Custom metadata
+        example:
+          '{"custom_field"': ' "value"}'
+        type: object
+      notifications:
+        additionalProperties:
+          type: boolean
+        description: Notification preferences
+        type: object
+      theme:
+        description: Theme preference
+        example: light
+        type: string
+      timezone:
+        description: Timezone preference
+        example: America/New_York
+        type: string
+      two_factor_enabled:
+        description: Two-factor authentication enabled
+        example: false
+        type: boolean
+      updated_at:
+        description: Last updated
+        example: "2024-01-01T12:00:00Z"
+        type: string
+    type: object
+  github_com_golang-devlab-boilerplate_internal_application_dto_response.UserResponse:
+    properties:
+      address:
+        description: Address
+        example: 123 Main St, City, State 12345
+        type: string
+      avatar:
+        description: Avatar URL
+        example: https://example.com/avatar.jpg
+        type: string
+      backup_codes_count:
+        description: Backup codes count
+        example: 0
+        type: integer
+      bio:
+        description: Bio description
+        example: Software developer with 5 years of experience
+        type: string
+      birth_date:
+        description: Birth date
+        example: "1990-01-01T00:00:00Z"
+        type: string
+      created_at:
+        description: Creation timestamp
+        example: "2024-01-01T12:00:00Z"
+        type: string
+      created_by:
+        description: Created by user ID
+        example: 550e8400-e29b-41d4-a716-446655440002
+        type: string
+      deleted_at:
+        description: Deletion timestamp (for soft deletes)
+        example: "2024-01-01T12:00:00Z"
+        type: string
+      deleted_by:
+        description: Deleted by user ID
+        example: 550e8400-e29b-41d4-a716-446655440004
+        type: string
+      display_name:
+        description: Display name
+        example: John Doe
+        type: string
+      email:
+        description: Email address
+        example: john.doe@example.com
+        type: string
+      email_verified:
+        description: Email verification status
+        example: true
+        type: boolean
+      email_verified_at:
+        description: Email verification date
+        example: "2024-01-01T12:00:00Z"
+        type: string
+      failed_login_attempts:
+        description: Failed login attempts
+        example: 0
+        type: integer
+      first_name:
+        description: First name
+        example: John
+        type: string
+      gender:
+        description: Gender
+        example: male
+        type: string
+      id:
+        description: User ID
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      is_locked:
+        description: Account locked status
+        example: false
+        type: boolean
+      last_login_at:
+        description: Last login date
+        example: "2024-01-01T12:00:00Z"
+        type: string
+      last_login_ip:
+        description: Last login IP
+        example: 192.168.1.1
+        type: string
+      last_name:
+        description: Last name
+        example: Doe
+        type: string
+      locked_until:
+        description: Account locked until
+        example: "2024-01-01T12:00:00Z"
+        type: string
+      must_change_password:
+        description: Must change password
+        example: false
+        type: boolean
+      organization_id:
+        description: Organization ID
+        example: 550e8400-e29b-41d4-a716-446655440001
+        type: string
+      password_changed_at:
+        description: Password changed date
+        example: "2024-01-01T12:00:00Z"
+        type: string
+      permissions:
+        description: User permissions (included if requested)
+        items:
+          $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_response.PermissionResponse'
+        type: array
+      phone:
+        description: Phone number
+        example: "+1234567890"
+        type: string
+      preferences:
+        allOf:
+        - $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_response.UserPreferencesResponse'
+        description: User preferences
+      roles:
+        description: User roles (included if requested)
+        items:
+          $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_response.RoleResponse'
+        type: array
+      stats:
+        allOf:
+        - $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_response.UserStatsResponse'
+        description: User statistics (included if requested)
+      status:
+        allOf:
+        - $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.UserStatus'
+        description: User status
+        example: active
+      two_factor_enabled:
+        description: Two-factor authentication enabled
+        example: false
+        type: boolean
+      type:
+        allOf:
+        - $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.UserType'
+        description: User type
+        example: regular
+      updated_at:
+        description: Last update timestamp
+        example: "2024-01-01T12:00:00Z"
+        type: string
+      updated_by:
+        description: Updated by user ID
+        example: 550e8400-e29b-41d4-a716-446655440003
+        type: string
+      username:
+        description: Username
+        example: johndoe
+        type: string
+      website:
+        description: Website URL
+        example: https://johndoe.com
+        type: string
+    type: object
+  github_com_golang-devlab-boilerplate_internal_application_dto_response.UserStatsResponse:
+    properties:
+      account_age_days:
+        description: Account age in days
+        example: 365
+        type: integer
+      active_sessions:
+        description: Active sessions count
+        example: 3
+        type: integer
+      days_since_last_login:
+        description: Days since last login
+        example: 7
+        type: integer
+      days_since_password_change:
+        description: Days since last password change
+        example: 90
+        type: integer
+      password_changes:
+        description: Password changes count
+        example: 5
+        type: integer
+      profile_completion:
+        description: Profile completion percentage
+        example: 75
+        type: integer
+      recent_failed_logins:
+        description: Failed login attempts (last 30 days)
+        example: 2
+        type: integer
+      security_score:
+        description: Security score (0-100)
+        example: 85
+        type: integer
+      total_logins:
+        description: Total login count
+        example: 150
+        type: integer
+      total_sessions:
+        description: Total sessions created
+        example: 200
+        type: integer
+    type: object
+  github_com_golang-devlab-boilerplate_internal_domain_entity.Permission:
+    properties:
+      action:
+        allOf:
+        - $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionAction'
+        enum:
+        - create
+        - read
+        - update
+        - delete
+        - list
+        - execute
+        - manage
+        - admin
+      children:
+        items:
+          $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.Permission'
+        type: array
+      created_at:
+        description: CreatedAt tracks when the entity was first created
+        type: string
+      created_by:
+        description: CreatedBy tracks which user created the entity
+        type: string
+      deleted_by:
+        description: DeletedBy tracks which user deleted the entity
+        type: string
+      description:
+        maxLength: 1000
+        type: string
+      display_name:
+        maxLength: 200
+        type: string
+      id:
+        description: ID is the unique identifier for the entity
+        type: string
+      is_default:
+        type: boolean
+      is_immutable:
+        type: boolean
+      is_system:
+        type: boolean
+      is_wildcard:
+        type: boolean
+      last_used_at:
+        type: string
+      metadata:
+        allOf:
+        - $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionMetadata'
+        description: Permission metadata
+      name:
+        description: Core permission fields
+        maxLength: 200
+        minLength: 2
+        type: string
+      parent:
+        $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.Permission'
+      parent_id:
+        description: Permission hierarchy and grouping
+        type: string
+      resource:
+        $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionResource'
+      scope:
+        allOf:
+        - $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionScope'
+        enum:
+        - global
+        - organization
+        - project
+        - resource
+        - user
+      status:
+        allOf:
+        - $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionStatus'
+        enum:
+        - active
+        - inactive
+        - archived
+        - draft
+      type:
+        allOf:
+        - $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionType'
+        description: Permission classification
+        enum:
+        - system
+        - builtin
+        - custom
+        - resource
+      updated_at:
+        description: UpdatedAt tracks when the entity was last modified
+        type: string
+      updated_by:
+        description: UpdatedBy tracks which user last updated the entity
+        type: string
+      usage_count:
+        description: Usage tracking
+        type: integer
+      valid_from:
+        description: Validity and expiration
+        type: string
+      valid_until:
+        type: string
+      version:
+        description: Version provides optimistic locking support
+        minimum: 1
+        type: integer
+    required:
+    - action
+    - created_at
+    - id
+    - name
+    - resource
+    - scope
+    - status
+    - type
+    - updated_at
+    type: object
+  github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionAction:
+    enum:
+    - create
+    - read
+    - update
+    - delete
+    - list
+    - execute
+    - manage
+    - admin
+    type: string
+    x-enum-varnames:
+    - PermissionActionCreate
+    - PermissionActionRead
+    - PermissionActionUpdate
+    - PermissionActionDelete
+    - PermissionActionList
+    - PermissionActionExecute
+    - PermissionActionManage
+    - PermissionActionAdmin
+  github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionCondition:
+    properties:
+      field:
+        type: string
+      operator:
+        type: string
+      value: {}
+    type: object
+  github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionConstraint:
+    properties:
+      attributes:
+        additionalProperties: true
+        type: object
+      conditions:
+        items:
+          $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionCondition'
+        type: array
+      max_usage:
+        type: integer
+      time_window:
+        $ref: '#/definitions/time.Duration'
+      type:
+        type: string
+    type: object
+  github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionMetadata:
+    properties:
+      attributes:
+        additionalProperties:
+          type: string
+        type: object
+      category:
+        type: string
+      conflicts:
+        items:
+          type: string
+        type: array
+      constraints:
+        items:
+          $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionConstraint'
+        type: array
+      dependencies:
+        items:
+          type: string
+        type: array
+      priority:
+        type: integer
+      risk_level:
+        type: string
+      tags:
+        items:
+          type: string
+        type: array
+      weight:
+        type: integer
+    type: object
+  github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionResource:
+    enum:
+    - user
+    - role
+    - permission
+    - audit_log
+    - system
+    - organization
+    - project
+    - file
+    - report
+    - setting
+    type: string
+    x-enum-varnames:
+    - PermissionResourceUser
+    - PermissionResourceRole
+    - PermissionResourcePermission
+    - PermissionResourceAuditLog
+    - PermissionResourceSystem
+    - PermissionResourceOrganization
+    - PermissionResourceProject
+    - PermissionResourceFile
+    - PermissionResourceReport
+    - PermissionResourceSetting
+  github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionScope:
+    enum:
+    - global
+    - organization
+    - project
+    - resource
+    - user
+    type: string
+    x-enum-varnames:
+    - PermissionScopeGlobal
+    - PermissionScopeOrganization
+    - PermissionScopeProject
+    - PermissionScopeResource
+    - PermissionScopeUser
+  github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionStatus:
+    enum:
+    - active
+    - inactive
+    - archived
+    - draft
+    type: string
+    x-enum-varnames:
+    - PermissionStatusActive
+    - PermissionStatusInactive
+    - PermissionStatusArchived
+    - PermissionStatusDraft
+  github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionType:
+    enum:
+    - system
+    - builtin
+    - custom
+    - resource
+    type: string
+    x-enum-varnames:
+    - PermissionTypeSystem
+    - PermissionTypeBuiltIn
+    - PermissionTypeCustom
+    - PermissionTypeResource
+  github_com_golang-devlab-boilerplate_internal_domain_entity.Role:
+    properties:
+      children:
+        items:
+          $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.Role'
+        type: array
+      created_at:
+        description: CreatedAt tracks when the entity was first created
+        type: string
+      created_by:
+        description: CreatedBy tracks which user created the entity
+        type: string
+      deleted_by:
+        description: DeletedBy tracks which user deleted the entity
+        type: string
+      description:
+        maxLength: 1000
+        type: string
+      display_name:
+        maxLength: 200
+        type: string
+      id:
+        description: ID is the unique identifier for the entity
+        type: string
+      inherits_from:
+        items:
+          $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.Role'
+        type: array
+      is_default:
+        type: boolean
+      is_immutable:
+        type: boolean
+      is_system:
+        type: boolean
+      is_template:
+        type: boolean
+      last_used_at:
+        type: string
+      metadata:
+        allOf:
+        - $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.RoleMetadata'
+        description: Role metadata
+      name:
+        description: Core role fields
+        maxLength: 100
+        minLength: 2
+        type: string
+      parent:
+        $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.Role'
+      parent_id:
+        description: Role hierarchy and inheritance
+        type: string
+      permissions:
+        description: Permissions and access control
+        items:
+          $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.Permission'
+        type: array
+      scope:
+        allOf:
+        - $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.RoleScope'
+        enum:
+        - global
+        - organization
+        - project
+        - resource
+      status:
+        allOf:
+        - $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.RoleStatus'
+        enum:
+        - active
+        - inactive
+        - archived
+        - draft
+      type:
+        allOf:
+        - $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.RoleType'
+        description: Role classification
+        enum:
+        - system
+        - builtin
+        - custom
+        - template
+      updated_at:
+        description: UpdatedAt tracks when the entity was last modified
+        type: string
+      updated_by:
+        description: UpdatedBy tracks which user last updated the entity
+        type: string
+      usage_count:
+        description: Usage tracking
+        type: integer
+      valid_from:
+        description: Validity and expiration
+        type: string
+      valid_until:
+        type: string
+      version:
+        description: Version provides optimistic locking support
+        minimum: 1
+        type: integer
+    required:
+    - created_at
+    - id
+    - name
+    - scope
+    - status
+    - type
+    - updated_at
+    type: object
+  github_com_golang-devlab-boilerplate_internal_domain_entity.RoleMetadata:
+    properties:
+      attributes:
+        additionalProperties:
+          type: string
+        type: object
+      category:
+        type: string
+      constraints:
+        additionalProperties:
+          type: string
+        type: object
+      priority:
+        type: integer
+      tags:
+        items:
+          type: string
+        type: array
+      weight:
+        type: integer
+    type: object
+  github_com_golang-devlab-boilerplate_internal_domain_entity.RoleScope:
+    enum:
+    - global
+    - organization
+    - project
+    - resource
+    type: string
+    x-enum-varnames:
+    - RoleScopeGlobal
+    - RoleScopeOrganization
+    - RoleScopeProject
+    - RoleScopeResource
+  github_com_golang-devlab-boilerplate_internal_domain_entity.RoleStatus:
+    enum:
+    - active
+    - inactive
+    - archived
+    - draft
+    type: string
+    x-enum-varnames:
+    - RoleStatusActive
+    - RoleStatusInactive
+    - RoleStatusArchived
+    - RoleStatusDraft
+  github_com_golang-devlab-boilerplate_internal_domain_entity.RoleType:
+    enum:
+    - system
+    - builtin
+    - custom
+    - template
+    type: string
+    x-enum-varnames:
+    - RoleTypeSystem
+    - RoleTypeBuiltIn
+    - RoleTypeCustom
+    - RoleTypeTemplate
+  github_com_golang-devlab-boilerplate_internal_domain_entity.User:
+    properties:
+      created_at:
+        description: CreatedAt tracks when the entity was first created
+        type: string
+      created_by:
+        description: CreatedBy tracks which user created the entity
+        type: string
+      deleted_by:
+        description: DeletedBy tracks which user deleted the entity
+        type: string
+      email:
+        maxLength: 255
+        type: string
+      email_verified:
+        type: boolean
+      failed_login_count:
+        type: integer
+      id:
+        description: ID is the unique identifier for the entity
+        type: string
+      last_failed_login_at:
+        type: string
+      last_login_at:
+        description: Security and tracking fields
+        type: string
+      last_login_ip:
+        type: string
+      locked_until:
+        type: string
+      password_changed_at:
+        type: string
+      permissions:
+        items:
+          $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.Permission'
+        type: array
+      preferences:
+        allOf:
+        - $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.UserPreferences'
+        description: User preferences
+      profile:
+        allOf:
+        - $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.UserProfile'
+        description: Profile information
+      roles:
+        description: Relationships
+        items:
+          $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.Role'
+        type: array
+      status:
+        allOf:
+        - $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.UserStatus'
+        description: User status and type
+        enum:
+        - active
+        - inactive
+        - suspended
+        - pending
+        - deleted
+      type:
+        allOf:
+        - $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.UserType'
+        enum:
+        - regular
+        - admin
+        - system
+        - guest
+      updated_at:
+        description: UpdatedAt tracks when the entity was last modified
+        type: string
+      updated_by:
+        description: UpdatedBy tracks which user last updated the entity
+        type: string
+      username:
+        description: Core user fields
+        maxLength: 50
+        minLength: 3
+        type: string
+      version:
+        description: Version provides optimistic locking support
+        minimum: 1
+        type: integer
+    required:
+    - created_at
+    - email
+    - id
+    - status
+    - type
+    - updated_at
+    - username
+    type: object
+  github_com_golang-devlab-boilerplate_internal_domain_entity.UserPreferences:
+    properties:
+      language:
+        type: string
+      metadata:
+        additionalProperties:
+          type: string
+        type: object
+      notifications:
+        additionalProperties:
+          type: boolean
+        type: object
+      theme:
+        type: string
+      timezone:
+        type: string
+      two_factor_enabled:
+        type: boolean
+    type: object
+  github_com_golang-devlab-boilerplate_internal_domain_entity.UserProfile:
+    properties:
+      address:
+        type: string
+      avatar:
+        type: string
+      bio:
+        type: string
+      birth_date:
+        type: string
+      display_name:
+        type: string
+      first_name:
+        type: string
+      gender:
+        type: string
+      last_name:
+        type: string
+      phone:
+        type: string
+      website:
+        type: string
+    type: object
+  github_com_golang-devlab-boilerplate_internal_domain_entity.UserStatus:
+    enum:
+    - active
+    - inactive
+    - suspended
+    - pending
+    - deleted
+    type: string
+    x-enum-varnames:
+    - UserStatusActive
+    - UserStatusInactive
+    - UserStatusSuspended
+    - UserStatusPending
+    - UserStatusDeleted
+  github_com_golang-devlab-boilerplate_internal_domain_entity.UserType:
+    enum:
+    - regular
+    - admin
+    - system
+    - guest
+    type: string
+    x-enum-varnames:
+    - UserTypeRegular
+    - UserTypeAdmin
+    - UserTypeSystem
+    - UserTypeGuest
+  github_com_golang-devlab-boilerplate_pkg_utils.APIResponse:
+    properties:
+      data: {}
+      error:
+        $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.ErrorInfo'
+      message:
+        type: string
+      meta:
+        $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.MetaInfo'
+      success:
+        type: boolean
+      timestamp:
+        type: string
+    type: object
+  github_com_golang-devlab-boilerplate_pkg_utils.ErrorInfo:
+    properties:
+      code:
+        type: string
+      details:
+        additionalProperties: true
+        type: object
+      field:
+        type: string
+      message:
+        type: string
+    type: object
+  github_com_golang-devlab-boilerplate_pkg_utils.HealthResponse:
+    properties:
+      checks:
+        additionalProperties: true
+        type: object
+      status:
+        $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.HealthStatus'
+      timestamp:
+        type: string
+      uptime:
+        type: string
+      version:
+        type: string
+    type: object
+  github_com_golang-devlab-boilerplate_pkg_utils.HealthStatus:
+    enum:
+    - healthy
+    - unhealthy
+    - degraded
+    type: string
+    x-enum-varnames:
+    - HealthStatusHealthy
+    - HealthStatusUnhealthy
+    - HealthStatusDegraded
+  github_com_golang-devlab-boilerplate_pkg_utils.MetaInfo:
+    properties:
+      extra:
+        additionalProperties: true
+        type: object
+      process_time:
+        type: string
+      request_id:
+        type: string
+      version:
+        type: string
+    type: object
+  time.Duration:
+    enum:
+    - -9223372036854775808
+    - 9223372036854775807
+    - 1
+    - 1000
+    - 1000000
+    - 1000000000
+    - 60000000000
+    - 3600000000000
+    type: integer
+    x-enum-varnames:
+    - minDuration
+    - maxDuration
+    - Nanosecond
+    - Microsecond
+    - Millisecond
+    - Second
+    - Minute
+    - Hour
+host: localhost:8080
+info:
+  contact:
+    email: support@paybender.com
+    name: PayBender API Support
+  description: "PayBender Payment Gateway Aggregator Platform API\n\n## Authentication\nThis
+    API uses JWT (JSON Web Token) for authentication. To access protected endpoints:\n\n1.
+    **Login**: Send POST request to `/api/v1/auth/login` with your credentials\n2.
+    **Get Token**: Extract `access_token` from the response\n3. **Use Token**: Include
+    the token in the Authorization header for all protected endpoints:\n```\nAuthorization:
+    Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\n```\n\n## Token Management\n-
+    **Access Token**: Valid for 1 hour (3600 seconds)\n- **Refresh Token**: Valid
+    for 7 days (604800 seconds)\n- **Token Refresh**: Use `/api/v1/auth/refresh` endpoint
+    to get new tokens\n\n## Security\n- All endpoints marked with \U0001F512 require
+    authentication\n- JWT tokens are stateless and contain user permissions\n- Always
+    use HTTPS in production environments"
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  title: PayBender API
+  version: 1.0.0
+paths:
+  /api/v1/admin/metrics:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve system-wide metrics and statistics
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: System metrics retrieved successfully
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Get system metrics (Admin only)
+      tags:
+      - admin
+  /api/v1/admin/users:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a paginated list of users with optional filtering
+      parameters:
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size
+        in: query
+        name: page_size
+        type: integer
+      - description: Search term
+        in: query
+        name: search
+        type: string
+      - description: Filter by status
+        in: query
+        name: status
+        type: string
+      - description: Filter by user type
+        in: query
+        name: type
+        type: string
+      - description: Filter by roles
+        in: query
+        name: roles
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Users retrieved successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_response.ListUsersResponse'
+              type: object
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Get users list (Admin only)
+      tags:
+      - admin
+    post:
+      consumes:
+      - application/json
+      description: Create a new user with admin privileges
+      parameters:
+      - description: User creation request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.CreateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: User created successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_response.UserResponse'
+              type: object
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "409":
+          description: User already exists
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Create a new user (Admin only)
+      tags:
+      - admin
+  /api/v1/admin/users/{id}/roles:
+    post:
+      consumes:
+      - application/json
+      description: Assign one or more roles to a user account
+      parameters:
+      - description: User ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Role assignment request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.AssignRolesRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Roles assigned successfully
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "404":
+          description: User not found
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Assign roles to a user (Admin only)
+      tags:
+      - admin
+  /api/v1/admin/users/{id}/suspend:
+    post:
+      consumes:
+      - application/json
+      description: Suspend a user account with reason and optional expiration
+      parameters:
+      - description: User ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Suspension request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.SuspendUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User suspended successfully
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "404":
+          description: User not found
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Suspend a user account (Admin only)
+      tags:
+      - admin
+  /api/v1/admin/users/bulk:
+    post:
+      consumes:
+      - application/json
+      description: Execute bulk operations like activate, deactivate, suspend, or
+        delete on multiple users
+      parameters:
+      - description: Bulk operation request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.BulkUserOperationRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Bulk operation completed successfully
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "422":
+          description: Validation error
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Perform bulk operations on users (Admin only)
+      tags:
+      - admin
+  /api/v1/auth/change-password:
+    post:
+      consumes:
+      - application/json
+      description: Change user password with current password verification
+      parameters:
+      - description: Password change data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.ChangePasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Password changed successfully
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "403":
+          description: Current password incorrect
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Change user password
+      tags:
+      - Authentication
+  /api/v1/auth/forgot-password:
+    post:
+      consumes:
+      - application/json
+      description: Send password reset email to user
+      parameters:
+      - description: Email for password reset
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.ForgotPasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Password reset email sent
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "404":
+          description: User not found
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "429":
+          description: Too many requests
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+      summary: Request password reset
+      tags:
+      - Authentication
+  /api/v1/auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Authenticate user with credentials and return JWT tokens
+      parameters:
+      - description: Login credentials
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Successful login
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "401":
+          description: Invalid credentials
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "423":
+          description: Account locked
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "429":
+          description: Too many requests
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+      summary: User login
+      tags:
+      - Authentication
+  /api/v1/auth/logout:
+    post:
+      consumes:
+      - application/json
+      description: Logout user and invalidate tokens
+      parameters:
+      - description: Logout data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.LogoutRequest'
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: Successful logout
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: User logout
+      tags:
+      - Authentication
+  /api/v1/auth/refresh:
+    post:
+      consumes:
+      - application/json
+      description: Refresh access token using refresh token
+      parameters:
+      - description: Refresh token data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.RefreshTokenRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: New access token
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "401":
+          description: Invalid refresh token
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+      summary: Refresh access token
+      tags:
+      - Authentication
+  /api/v1/auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Register a new user account
+      parameters:
+      - description: Registration data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Successful registration
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "409":
+          description: User already exists
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "429":
+          description: Too many requests
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+      summary: User registration
+      tags:
+      - Authentication
+  /api/v1/auth/reset-password:
+    post:
+      consumes:
+      - application/json
+      description: Reset password using reset token
+      parameters:
+      - description: Password reset data
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.ResetPasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Password reset successful
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "401":
+          description: Invalid or expired token
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+      summary: Complete password reset
+      tags:
+      - Authentication
+  /api/v1/auth/verify-email:
+    get:
+      consumes:
+      - application/json
+      description: Verify user email address using verification token
+      parameters:
+      - description: Verification token
+        in: query
+        name: token
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Email verified successfully
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "401":
+          description: Invalid or expired token
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+      summary: Verify email address
+      tags:
+      - Authentication
+  /api/v1/users:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve a paginated list of users with optional filtering and
+        sorting
+      parameters:
+      - default: 1
+        description: Page number (1-based)
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Page size (1-1000)
+        in: query
+        name: page_size
+        type: integer
+      - description: Search term for username, email, first name, or last name
+        in: query
+        name: search
+        type: string
+      - description: Filter by user status
+        enum:
+        - active
+        - inactive
+        - suspended
+        - pending
+        - deleted
+        in: query
+        name: status
+        type: string
+      - description: Filter by user type
+        enum:
+        - regular
+        - admin
+        - system
+        - guest
+        in: query
+        name: type
+        type: string
+      - description: Filter by email verification status
+        in: query
+        name: email_verified
+        type: boolean
+      - collectionFormat: csv
+        description: Filter by role names
+        in: query
+        items:
+          type: string
+        name: roles
+        type: array
+      - description: Filter by organization ID
+        format: uuid
+        in: query
+        name: organization_id
+        type: string
+      - description: Filter by creation date (from)
+        format: date-time
+        in: query
+        name: created_after
+        type: string
+      - description: Filter by creation date (to)
+        format: date-time
+        in: query
+        name: created_before
+        type: string
+      - description: Filter by last login date (from)
+        format: date-time
+        in: query
+        name: last_login_after
+        type: string
+      - description: Filter by last login date (to)
+        format: date-time
+        in: query
+        name: last_login_before
+        type: string
+      - description: Sort field
+        enum:
+        - id
+        - username
+        - email
+        - first_name
+        - last_name
+        - status
+        - type
+        - created_at
+        - updated_at
+        - last_login_at
+        in: query
+        name: sort_by
+        type: string
+      - default: asc
+        description: Sort direction
+        enum:
+        - asc
+        - desc
+        in: query
+        name: sort_dir
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Users retrieved successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.User'
+                  type: array
+              type: object
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "422":
+          description: Validation error
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: List users with pagination and filtering
+      tags:
+      - users
+    post:
+      consumes:
+      - application/json
+      description: Create a new user account with the provided information
+      parameters:
+      - description: User creation request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.CreateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: User created successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.User'
+              type: object
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "409":
+          description: User already exists
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "422":
+          description: Validation error
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Create a new user
+      tags:
+      - users
+  /api/v1/users/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete user by user ID (soft delete)
+      parameters:
+      - description: User ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 'Perform soft delete (default: true)'
+        in: query
+        name: soft_delete
+        type: boolean
+      - description: Reason for deletion
+        in: query
+        name: reason
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User deleted successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+            - properties:
+                data:
+                  type: string
+              type: object
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "404":
+          description: User not found
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete user by ID
+      tags:
+      - users
+    get:
+      consumes:
+      - application/json
+      description: Retrieve user information by user ID
+      parameters:
+      - description: User ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Include user roles
+        in: query
+        name: include_roles
+        type: boolean
+      - description: Include user permissions
+        in: query
+        name: include_permissions
+        type: boolean
+      - description: Include user audit log
+        in: query
+        name: include_audit_log
+        type: boolean
+      - description: Include user statistics
+        in: query
+        name: include_stats
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User retrieved successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.User'
+              type: object
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "404":
+          description: User not found
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Get user by ID
+      tags:
+      - users
+    put:
+      consumes:
+      - application/json
+      description: Update user information by user ID
+      parameters:
+      - description: User ID
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: User update request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.UpdateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: User updated successfully
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.User'
+              type: object
+        "400":
+          description: Bad request
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "404":
+          description: User not found
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "422":
+          description: Validation error
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+      security:
+      - BearerAuth: []
+      summary: Update an existing user
+      tags:
+      - users
+  /health:
+    get:
+      consumes:
+      - application/json
+      description: Returns basic health status of the application
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.HealthResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+      summary: Health check endpoint
+      tags:
+      - health
+  /ping:
+    get:
+      consumes:
+      - application/json
+      description: Returns a simple pong response
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Pong response
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+            - properties:
+                data:
+                  type: string
+              type: object
+      summary: Ping endpoint
+      tags:
+      - health
+  /ready:
+    get:
+      consumes:
+      - application/json
+      description: Returns detailed readiness status including all dependencies
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.HealthResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+      summary: Readiness check endpoint
+      tags:
+      - health
+  /version:
+    get:
+      consumes:
+      - application/json
+      description: Returns application version and build information
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Version information retrieved
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse'
+            - properties:
+                data:
+                  additionalProperties: true
+                  type: object
+              type: object
+      summary: Version endpoint
+      tags:
+      - health
+schemes:
+- http
+- https
+securityDefinitions:
+  BearerAuth:
+    description: 'JWT Authorization header using the Bearer scheme. Example: ''Authorization:
+      Bearer {token}'''
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

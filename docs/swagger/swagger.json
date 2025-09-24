@@ -1,0 +1,3740 @@
+{
+    "schemes": [
+        "http",
+        "https"
+    ],
+    "swagger": "2.0",
+    "info": {
+        "description": "PayBender Payment Gateway Aggregator Platform API\n\n## Authentication\nThis API uses JWT (JSON Web Token) for authentication. To access protected endpoints:\n\n1. **Login**: Send POST request to `/api/v1/auth/login` with your credentials\n2. **Get Token**: Extract `access_token` from the response\n3. **Use Token**: Include the token in the Authorization header for all protected endpoints:\n```\nAuthorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\n```\n\n## Token Management\n- **Access Token**: Valid for 1 hour (3600 seconds)\n- **Refresh Token**: Valid for 7 days (604800 seconds)\n- **Token Refresh**: Use `/api/v1/auth/refresh` endpoint to get new tokens\n\n## Security\n- All endpoints marked with 🔒 require authentication\n- JWT tokens are stateless and contain user permissions\n- Always use HTTPS in production environments",
+        "title": "PayBender API",
+        "contact": {
+            "name": "PayBender API Support",
+            "email": "support@paybender.com"
+        },
+        "license": {
+            "name": "MIT",
+            "url": "https://opensource.org/licenses/MIT"
+        },
+        "version": "1.0.0"
+    },
+    "host": "localhost:8080",
+    "basePath": "/",
+    "paths": {
+        "/api/v1/admin/metrics": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieve system-wide metrics and statistics",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Get system metrics (Admin only)",
+                "responses": {
+                    "200": {
+                        "description": "System metrics retrieved successfully",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/users": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieve a paginated list of users with optional filtering",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Get users list (Admin only)",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 20,
+                        "description": "Page size",
+                        "name": "page_size",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Search term",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by status",
+                        "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by user type",
+                        "name": "type",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by roles",
+                        "name": "roles",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Users retrieved successfully",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_response.ListUsersResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Create a new user with admin privileges",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Create a new user (Admin only)",
+                "parameters": [
+                    {
+                        "description": "User creation request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.CreateUserRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "User created successfully",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_response.UserResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "User already exists",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/users/bulk": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Execute bulk operations like activate, deactivate, suspend, or delete on multiple users",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Perform bulk operations on users (Admin only)",
+                "parameters": [
+                    {
+                        "description": "Bulk operation request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.BulkUserOperationRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Bulk operation completed successfully",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/users/{id}/roles": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Assign one or more roles to a user account",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Assign roles to a user (Admin only)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "User ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Role assignment request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.AssignRolesRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Roles assigned successfully",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "User not found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/users/{id}/suspend": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Suspend a user account with reason and optional expiration",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Suspend a user account (Admin only)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "User ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Suspension request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.SuspendUserRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User suspended successfully",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "User not found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/change-password": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Change user password with current password verification",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Change user password",
+                "parameters": [
+                    {
+                        "description": "Password change data",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.ChangePasswordRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Password changed successfully",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Current password incorrect",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/forgot-password": {
+            "post": {
+                "description": "Send password reset email to user",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Request password reset",
+                "parameters": [
+                    {
+                        "description": "Email for password reset",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.ForgotPasswordRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Password reset email sent",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "User not found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/login": {
+            "post": {
+                "description": "Authenticate user with credentials and return JWT tokens",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "User login",
+                "parameters": [
+                    {
+                        "description": "Login credentials",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.LoginRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful login",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid credentials",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "423": {
+                        "description": "Account locked",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/logout": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Logout user and invalidate tokens",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "User logout",
+                "parameters": [
+                    {
+                        "description": "Logout data",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.LogoutRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Successful logout",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/refresh": {
+            "post": {
+                "description": "Refresh access token using refresh token",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Refresh access token",
+                "parameters": [
+                    {
+                        "description": "Refresh token data",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.RefreshTokenRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "New access token",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid refresh token",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/register": {
+            "post": {
+                "description": "Register a new user account",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "User registration",
+                "parameters": [
+                    {
+                        "description": "Registration data",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.RegisterRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Successful registration",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "User already exists",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/reset-password": {
+            "post": {
+                "description": "Reset password using reset token",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Complete password reset",
+                "parameters": [
+                    {
+                        "description": "Password reset data",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.ResetPasswordRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Password reset successful",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid or expired token",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/verify-email": {
+            "get": {
+                "description": "Verify user email address using verification token",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Verify email address",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Verification token",
+                        "name": "token",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Email verified successfully",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid or expired token",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/users": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieve a paginated list of users with optional filtering and sorting",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users"
+                ],
+                "summary": "List users with pagination and filtering",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Page number (1-based)",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 20,
+                        "description": "Page size (1-1000)",
+                        "name": "page_size",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Search term for username, email, first name, or last name",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "active",
+                            "inactive",
+                            "suspended",
+                            "pending",
+                            "deleted"
+                        ],
+                        "type": "string",
+                        "description": "Filter by user status",
+                        "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "regular",
+                            "admin",
+                            "system",
+                            "guest"
+                        ],
+                        "type": "string",
+                        "description": "Filter by user type",
+                        "name": "type",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Filter by email verification status",
+                        "name": "email_verified",
+                        "in": "query"
+                    },
+                    {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "collectionFormat": "csv",
+                        "description": "Filter by role names",
+                        "name": "roles",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "Filter by organization ID",
+                        "name": "organization_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Filter by creation date (from)",
+                        "name": "created_after",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Filter by creation date (to)",
+                        "name": "created_before",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Filter by last login date (from)",
+                        "name": "last_login_after",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Filter by last login date (to)",
+                        "name": "last_login_before",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "id",
+                            "username",
+                            "email",
+                            "first_name",
+                            "last_name",
+                            "status",
+                            "type",
+                            "created_at",
+                            "updated_at",
+                            "last_login_at"
+                        ],
+                        "type": "string",
+                        "description": "Sort field",
+                        "name": "sort_by",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "asc",
+                            "desc"
+                        ],
+                        "type": "string",
+                        "default": "asc",
+                        "description": "Sort direction",
+                        "name": "sort_dir",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Users retrieved successfully",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.User"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Create a new user account with the provided information",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users"
+                ],
+                "summary": "Create a new user",
+                "parameters": [
+                    {
+                        "description": "User creation request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.CreateUserRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "User created successfully",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.User"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "User already exists",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/users/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Retrieve user information by user ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users"
+                ],
+                "summary": "Get user by ID",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "User ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Include user roles",
+                        "name": "include_roles",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Include user permissions",
+                        "name": "include_permissions",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Include user audit log",
+                        "name": "include_audit_log",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Include user statistics",
+                        "name": "include_stats",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User retrieved successfully",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.User"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "User not found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Update user information by user ID",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users"
+                ],
+                "summary": "Update an existing user",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "User ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "User update request",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.UpdateUserRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User updated successfully",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.User"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "User not found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Delete user by user ID (soft delete)",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users"
+                ],
+                "summary": "Delete user by ID",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "User ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Perform soft delete (default: true)",
+                        "name": "soft_delete",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Reason for deletion",
+                        "name": "reason",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User deleted successfully",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "User not found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/health": {
+            "get": {
+                "description": "Returns basic health status of the application",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "health"
+                ],
+                "summary": "Health check endpoint",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.HealthResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/ping": {
+            "get": {
+                "description": "Returns a simple pong response",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "health"
+                ],
+                "summary": "Ping endpoint",
+                "responses": {
+                    "200": {
+                        "description": "Pong response",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/ready": {
+            "get": {
+                "description": "Returns detailed readiness status including all dependencies",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "health"
+                ],
+                "summary": "Readiness check endpoint",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.HealthResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Service Unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/version": {
+            "get": {
+                "description": "Returns application version and build information",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "health"
+                ],
+                "summary": "Version endpoint",
+                "responses": {
+                    "200": {
+                        "description": "Version information retrieved",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.APIResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": true
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "github_com_golang-devlab-boilerplate_internal_application_dto_request.AssignRolesRequest": {
+            "type": "object",
+            "required": [
+                "role_ids",
+                "user_id"
+            ],
+            "properties": {
+                "replace": {
+                    "description": "Replace existing roles (true) or add to existing (false)",
+                    "type": "boolean",
+                    "example": false
+                },
+                "role_ids": {
+                    "description": "Role IDs to assign",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "[\"550e8400-e29b-41d4-a716-446655440001\"]"
+                    ]
+                },
+                "user_id": {
+                    "description": "User ID to assign roles to",
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440000"
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_application_dto_request.BulkUserOperationRequest": {
+            "type": "object",
+            "required": [
+                "operation",
+                "user_ids"
+            ],
+            "properties": {
+                "operation": {
+                    "description": "Operation to perform",
+                    "type": "string",
+                    "enum": [
+                        "activate",
+                        "deactivate",
+                        "suspend",
+                        "delete",
+                        "export"
+                    ],
+                    "example": "activate"
+                },
+                "reason": {
+                    "description": "Reason for the operation",
+                    "type": "string",
+                    "maxLength": 500,
+                    "example": "Bulk operation for new employees"
+                },
+                "user_ids": {
+                    "description": "User IDs to operate on",
+                    "type": "array",
+                    "maxItems": 1000,
+                    "minItems": 1,
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "[\"550e8400-e29b-41d4-a716-446655440000\"]"
+                    ]
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_application_dto_request.ChangePasswordRequest": {
+            "type": "object",
+            "required": [
+                "current_password",
+                "new_password",
+                "new_password_confirm"
+            ],
+            "properties": {
+                "current_password": {
+                    "description": "CurrentPassword for verification",
+                    "type": "string",
+                    "maxLength": 128,
+                    "minLength": 8,
+                    "example": "CurrentPassword123!"
+                },
+                "new_password": {
+                    "description": "NewPassword for the account",
+                    "type": "string",
+                    "maxLength": 128,
+                    "minLength": 8,
+                    "example": "NewSecurePassword123!"
+                },
+                "new_password_confirm": {
+                    "description": "NewPasswordConfirm must match new password",
+                    "type": "string",
+                    "example": "NewSecurePassword123!"
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_application_dto_request.CreateUserRequest": {
+            "type": "object",
+            "required": [
+                "email",
+                "first_name",
+                "last_name",
+                "password",
+                "password_confirm",
+                "status",
+                "type",
+                "username"
+            ],
+            "properties": {
+                "address": {
+                    "description": "Address (optional)",
+                    "type": "string",
+                    "maxLength": 500,
+                    "example": "123 Main St, City, State 12345"
+                },
+                "avatar": {
+                    "description": "Avatar URL (optional)",
+                    "type": "string",
+                    "maxLength": 500,
+                    "example": "https://example.com/avatar.jpg"
+                },
+                "bio": {
+                    "description": "Bio description (optional)",
+                    "type": "string",
+                    "maxLength": 1000,
+                    "example": "Software developer with 5 years of experience"
+                },
+                "birth_date": {
+                    "description": "Birth date (optional)",
+                    "type": "string",
+                    "example": "1990-01-01T00:00:00Z"
+                },
+                "display_name": {
+                    "description": "DisplayName for the user (optional)",
+                    "type": "string",
+                    "maxLength": 200,
+                    "example": "John Doe"
+                },
+                "email": {
+                    "description": "Email address for the new user",
+                    "type": "string",
+                    "maxLength": 255,
+                    "example": "john.doe@example.com"
+                },
+                "email_verified": {
+                    "description": "Email verification status",
+                    "type": "boolean",
+                    "example": false
+                },
+                "first_name": {
+                    "description": "FirstName of the user",
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 1,
+                    "example": "John"
+                },
+                "force_password_change": {
+                    "description": "Force password change on first login",
+                    "type": "boolean",
+                    "example": false
+                },
+                "gender": {
+                    "description": "Gender (optional)",
+                    "type": "string",
+                    "enum": [
+                        "male",
+                        "female",
+                        "other",
+                        "prefer_not_to_say"
+                    ],
+                    "example": "male"
+                },
+                "last_name": {
+                    "description": "LastName of the user",
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 1,
+                    "example": "Doe"
+                },
+                "organization_id": {
+                    "description": "Organization ID (optional)",
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440002"
+                },
+                "password": {
+                    "description": "Password for the new user",
+                    "type": "string",
+                    "maxLength": 128,
+                    "minLength": 8,
+                    "example": "SecurePassword123!"
+                },
+                "password_confirm": {
+                    "description": "PasswordConfirm must match password",
+                    "type": "string",
+                    "example": "SecurePassword123!"
+                },
+                "permission_ids": {
+                    "description": "Permission IDs to assign to the user",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "[\"550e8400-e29b-41d4-a716-446655440001\"]"
+                    ]
+                },
+                "phone": {
+                    "description": "Phone number (optional)",
+                    "type": "string",
+                    "example": "+1234567890"
+                },
+                "preferences": {
+                    "description": "User preferences",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.UserPreferencesRequest"
+                        }
+                    ]
+                },
+                "role_ids": {
+                    "description": "Role IDs to assign to the user",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "[\"550e8400-e29b-41d4-a716-446655440000\"]"
+                    ]
+                },
+                "send_welcome_email": {
+                    "description": "Send welcome email",
+                    "type": "boolean",
+                    "example": true
+                },
+                "status": {
+                    "description": "User status",
+                    "enum": [
+                        "active",
+                        "inactive",
+                        "suspended",
+                        "pending",
+                        "deleted"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.UserStatus"
+                        }
+                    ],
+                    "example": "active"
+                },
+                "type": {
+                    "description": "User type",
+                    "enum": [
+                        "regular",
+                        "admin",
+                        "system",
+                        "guest"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.UserType"
+                        }
+                    ],
+                    "example": "regular"
+                },
+                "username": {
+                    "description": "Username for the new user",
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 3,
+                    "example": "johndoe"
+                },
+                "website": {
+                    "description": "Website URL (optional)",
+                    "type": "string",
+                    "maxLength": 500,
+                    "example": "https://johndoe.com"
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_application_dto_request.ForgotPasswordRequest": {
+            "type": "object",
+            "required": [
+                "email"
+            ],
+            "properties": {
+                "captcha_token": {
+                    "description": "CaptchaToken for bot protection",
+                    "type": "string",
+                    "minLength": 10,
+                    "example": "captcha_token_here"
+                },
+                "email": {
+                    "description": "Email to send reset link to",
+                    "type": "string",
+                    "maxLength": 255,
+                    "example": "user@example.com"
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_application_dto_request.LoginRequest": {
+            "type": "object",
+            "required": [
+                "identifier",
+                "password"
+            ],
+            "properties": {
+                "captcha_token": {
+                    "description": "CaptchaToken for bot protection",
+                    "type": "string",
+                    "minLength": 10,
+                    "example": "captcha_token_here"
+                },
+                "device_id": {
+                    "description": "DeviceID for device tracking",
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440000"
+                },
+                "device_name": {
+                    "description": "DeviceName for user-friendly device identification",
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "Chrome on MacBook Pro"
+                },
+                "device_type": {
+                    "description": "DeviceType for device categorization",
+                    "type": "string",
+                    "enum": [
+                        "web",
+                        "mobile",
+                        "desktop",
+                        "tablet"
+                    ],
+                    "example": "web"
+                },
+                "identifier": {
+                    "description": "Identifier can be email or username",
+                    "type": "string",
+                    "maxLength": 255,
+                    "minLength": 3,
+                    "example": "user@example.com"
+                },
+                "password": {
+                    "description": "Password for authentication",
+                    "type": "string",
+                    "maxLength": 128,
+                    "minLength": 8,
+                    "example": "SecurePassword123!"
+                },
+                "remember_me": {
+                    "description": "RememberMe extends session duration",
+                    "type": "boolean",
+                    "example": false
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_application_dto_request.LogoutRequest": {
+            "type": "object",
+            "properties": {
+                "device_id": {
+                    "description": "DeviceID for device-specific logout",
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440000"
+                },
+                "logout_all": {
+                    "description": "LogoutAll indicates whether to logout from all devices",
+                    "type": "boolean",
+                    "example": false
+                },
+                "refresh_token": {
+                    "description": "RefreshToken to invalidate (optional)",
+                    "type": "string",
+                    "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_application_dto_request.RefreshTokenRequest": {
+            "type": "object",
+            "required": [
+                "refresh_token"
+            ],
+            "properties": {
+                "device_id": {
+                    "description": "DeviceID for device validation",
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440000"
+                },
+                "refresh_token": {
+                    "description": "RefreshToken to exchange for new access token",
+                    "type": "string",
+                    "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_application_dto_request.RegisterRequest": {
+            "type": "object",
+            "required": [
+                "accept_privacy",
+                "accept_terms",
+                "email",
+                "first_name",
+                "last_name",
+                "password",
+                "password_confirm",
+                "username"
+            ],
+            "properties": {
+                "accept_privacy": {
+                    "description": "AcceptPrivacy indicates acceptance of privacy policy",
+                    "type": "boolean",
+                    "example": true
+                },
+                "accept_terms": {
+                    "description": "AcceptTerms indicates acceptance of terms of service",
+                    "type": "boolean",
+                    "example": true
+                },
+                "captcha_token": {
+                    "description": "CaptchaToken for bot protection",
+                    "type": "string",
+                    "minLength": 10,
+                    "example": "captcha_token_here"
+                },
+                "date_of_birth": {
+                    "description": "DateOfBirth for age verification",
+                    "type": "string",
+                    "example": "1990-01-01T00:00:00Z"
+                },
+                "email": {
+                    "description": "Email address for the new account",
+                    "type": "string",
+                    "maxLength": 255,
+                    "example": "newuser@example.com"
+                },
+                "first_name": {
+                    "description": "FirstName of the user",
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 1,
+                    "example": "John"
+                },
+                "invite_token": {
+                    "description": "InviteToken for invitation-based registration",
+                    "type": "string",
+                    "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                },
+                "last_name": {
+                    "description": "LastName of the user",
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 1,
+                    "example": "Doe"
+                },
+                "locale": {
+                    "description": "Locale preference",
+                    "type": "string",
+                    "example": "en-US"
+                },
+                "marketing_consent": {
+                    "description": "MarketingConsent for marketing communications",
+                    "type": "boolean",
+                    "example": false
+                },
+                "organization_id": {
+                    "description": "OrganizationID for organization-based registration",
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440000"
+                },
+                "password": {
+                    "description": "Password for the new account",
+                    "type": "string",
+                    "maxLength": 128,
+                    "minLength": 8,
+                    "example": "SecurePassword123!"
+                },
+                "password_confirm": {
+                    "description": "PasswordConfirm must match password",
+                    "type": "string",
+                    "example": "SecurePassword123!"
+                },
+                "phone_number": {
+                    "description": "PhoneNumber for contact and 2FA",
+                    "type": "string",
+                    "example": "+1234567890"
+                },
+                "timezone": {
+                    "description": "Timezone preference",
+                    "type": "string",
+                    "example": "America/New_York"
+                },
+                "username": {
+                    "description": "Username for the new account",
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 3,
+                    "example": "newuser123"
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_application_dto_request.ResetPasswordRequest": {
+            "type": "object",
+            "required": [
+                "new_password",
+                "new_password_confirm",
+                "token"
+            ],
+            "properties": {
+                "new_password": {
+                    "description": "NewPassword for the account",
+                    "type": "string",
+                    "maxLength": 128,
+                    "minLength": 8,
+                    "example": "NewSecurePassword123!"
+                },
+                "new_password_confirm": {
+                    "description": "NewPasswordConfirm must match new password",
+                    "type": "string",
+                    "example": "NewSecurePassword123!"
+                },
+                "token": {
+                    "description": "Token for password reset",
+                    "type": "string",
+                    "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_application_dto_request.SuspendUserRequest": {
+            "type": "object",
+            "required": [
+                "reason",
+                "user_id"
+            ],
+            "properties": {
+                "reason": {
+                    "description": "Reason for suspension",
+                    "type": "string",
+                    "maxLength": 500,
+                    "minLength": 1,
+                    "example": "Policy violation"
+                },
+                "until": {
+                    "description": "Suspension duration (optional, if not provided, suspension is indefinite)",
+                    "type": "string",
+                    "example": "2024-12-31T23:59:59Z"
+                },
+                "user_id": {
+                    "description": "User ID to suspend",
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440000"
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_application_dto_request.UpdateUserRequest": {
+            "type": "object",
+            "properties": {
+                "address": {
+                    "description": "Address (optional)",
+                    "type": "string",
+                    "maxLength": 500,
+                    "example": "123 Main St, City, State 12345"
+                },
+                "avatar": {
+                    "description": "Avatar URL (optional)",
+                    "type": "string",
+                    "maxLength": 500,
+                    "example": "https://example.com/avatar.jpg"
+                },
+                "bio": {
+                    "description": "Bio description (optional)",
+                    "type": "string",
+                    "maxLength": 1000,
+                    "example": "Software developer with 5 years of experience"
+                },
+                "birth_date": {
+                    "description": "Birth date (optional)",
+                    "type": "string",
+                    "example": "1990-01-01T00:00:00Z"
+                },
+                "display_name": {
+                    "description": "DisplayName for the user (optional)",
+                    "type": "string",
+                    "maxLength": 200,
+                    "example": "John Doe"
+                },
+                "email": {
+                    "description": "Email address for the user (optional)",
+                    "type": "string",
+                    "maxLength": 255,
+                    "example": "john.doe@example.com"
+                },
+                "email_verified": {
+                    "description": "Email verification status (optional)",
+                    "type": "boolean",
+                    "example": true
+                },
+                "first_name": {
+                    "description": "FirstName of the user (optional)",
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 1,
+                    "example": "John"
+                },
+                "gender": {
+                    "description": "Gender (optional)",
+                    "type": "string",
+                    "enum": [
+                        "male",
+                        "female",
+                        "other",
+                        "prefer_not_to_say"
+                    ],
+                    "example": "male"
+                },
+                "last_name": {
+                    "description": "LastName of the user (optional)",
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 1,
+                    "example": "Doe"
+                },
+                "phone": {
+                    "description": "Phone number (optional)",
+                    "type": "string",
+                    "example": "+1234567890"
+                },
+                "preferences": {
+                    "description": "User preferences (optional)",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_request.UserPreferencesRequest"
+                        }
+                    ]
+                },
+                "status": {
+                    "description": "User status (optional)",
+                    "enum": [
+                        "active",
+                        "inactive",
+                        "suspended",
+                        "pending",
+                        "deleted"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.UserStatus"
+                        }
+                    ],
+                    "example": "active"
+                },
+                "type": {
+                    "description": "User type (optional)",
+                    "enum": [
+                        "regular",
+                        "admin",
+                        "system",
+                        "guest"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.UserType"
+                        }
+                    ],
+                    "example": "regular"
+                },
+                "username": {
+                    "description": "Username for the user (optional)",
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 3,
+                    "example": "johndoe"
+                },
+                "website": {
+                    "description": "Website URL (optional)",
+                    "type": "string",
+                    "maxLength": 500,
+                    "example": "https://johndoe.com"
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_application_dto_request.UserPreferencesRequest": {
+            "type": "object",
+            "properties": {
+                "language": {
+                    "description": "Language preference",
+                    "type": "string",
+                    "example": "en"
+                },
+                "metadata": {
+                    "description": "Custom metadata",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "example": {
+                        "{\"custom_field\"": " \"value\"}"
+                    }
+                },
+                "notifications": {
+                    "description": "Notification preferences",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "boolean"
+                    }
+                },
+                "theme": {
+                    "description": "Theme preference",
+                    "type": "string",
+                    "enum": [
+                        "light",
+                        "dark",
+                        "auto"
+                    ],
+                    "example": "light"
+                },
+                "timezone": {
+                    "description": "Timezone preference",
+                    "type": "string",
+                    "example": "America/New_York"
+                },
+                "two_factor_enabled": {
+                    "description": "Two-factor authentication enabled",
+                    "type": "boolean",
+                    "example": false
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_application_dto_response.ListUsersResponse": {
+            "type": "object",
+            "properties": {
+                "applied_filters": {
+                    "description": "Applied filters",
+                    "type": "object",
+                    "additionalProperties": true
+                },
+                "filtered_count": {
+                    "description": "Filtered count",
+                    "type": "integer",
+                    "example": 150
+                },
+                "message": {
+                    "description": "Success message",
+                    "type": "string",
+                    "example": "Users retrieved successfully"
+                },
+                "pagination": {
+                    "description": "Pagination information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_response.PaginationResponse"
+                        }
+                    ]
+                },
+                "total_count": {
+                    "description": "Total count (may differ from pagination total if filtered)",
+                    "type": "integer",
+                    "example": 1500
+                },
+                "users": {
+                    "description": "List of users",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_response.UserResponse"
+                    }
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_application_dto_response.PaginationResponse": {
+            "type": "object",
+            "properties": {
+                "has_next": {
+                    "description": "Has next page",
+                    "type": "boolean",
+                    "example": true
+                },
+                "has_previous": {
+                    "description": "Has previous page",
+                    "type": "boolean",
+                    "example": false
+                },
+                "next_page": {
+                    "description": "Next page number (if available)",
+                    "type": "integer",
+                    "example": 2
+                },
+                "page": {
+                    "description": "Current page number",
+                    "type": "integer",
+                    "example": 1
+                },
+                "page_size": {
+                    "description": "Page size",
+                    "type": "integer",
+                    "example": 20
+                },
+                "previous_page": {
+                    "description": "Previous page number (if available)",
+                    "type": "integer",
+                    "example": 0
+                },
+                "total": {
+                    "description": "Total number of items",
+                    "type": "integer",
+                    "example": 1500
+                },
+                "total_pages": {
+                    "description": "Total number of pages",
+                    "type": "integer",
+                    "example": 75
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_application_dto_response.PermissionResponse": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "description": "Permission action",
+                    "type": "string",
+                    "example": "create"
+                },
+                "created_at": {
+                    "description": "Creation timestamp",
+                    "type": "string",
+                    "example": "2024-01-01T12:00:00Z"
+                },
+                "description": {
+                    "description": "Permission description",
+                    "type": "string",
+                    "example": "Allows creating new users"
+                },
+                "display_name": {
+                    "description": "Permission display name",
+                    "type": "string",
+                    "example": "Create Users"
+                },
+                "id": {
+                    "description": "Permission ID",
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440000"
+                },
+                "name": {
+                    "description": "Permission name",
+                    "type": "string",
+                    "example": "users.create"
+                },
+                "resource": {
+                    "description": "Permission resource",
+                    "type": "string",
+                    "example": "users"
+                },
+                "scope": {
+                    "description": "Permission scope",
+                    "type": "string",
+                    "example": "organization"
+                },
+                "status": {
+                    "description": "Permission status",
+                    "type": "string",
+                    "example": "active"
+                },
+                "updated_at": {
+                    "description": "Last update timestamp",
+                    "type": "string",
+                    "example": "2024-01-01T12:00:00Z"
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_application_dto_response.RoleResponse": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "description": "Creation timestamp",
+                    "type": "string",
+                    "example": "2024-01-01T12:00:00Z"
+                },
+                "description": {
+                    "description": "Role description",
+                    "type": "string",
+                    "example": "Full system access"
+                },
+                "display_name": {
+                    "description": "Role display name",
+                    "type": "string",
+                    "example": "Administrator"
+                },
+                "id": {
+                    "description": "Role ID",
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440000"
+                },
+                "name": {
+                    "description": "Role name",
+                    "type": "string",
+                    "example": "admin"
+                },
+                "permissions": {
+                    "description": "Role permissions (included if requested)",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_response.PermissionResponse"
+                    }
+                },
+                "status": {
+                    "description": "Role status",
+                    "type": "string",
+                    "example": "active"
+                },
+                "type": {
+                    "description": "Role type",
+                    "type": "string",
+                    "example": "system"
+                },
+                "updated_at": {
+                    "description": "Last update timestamp",
+                    "type": "string",
+                    "example": "2024-01-01T12:00:00Z"
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_application_dto_response.UserPreferencesResponse": {
+            "type": "object",
+            "properties": {
+                "language": {
+                    "description": "Language preference",
+                    "type": "string",
+                    "example": "en"
+                },
+                "metadata": {
+                    "description": "Custom metadata",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "example": {
+                        "{\"custom_field\"": " \"value\"}"
+                    }
+                },
+                "notifications": {
+                    "description": "Notification preferences",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "boolean"
+                    }
+                },
+                "theme": {
+                    "description": "Theme preference",
+                    "type": "string",
+                    "example": "light"
+                },
+                "timezone": {
+                    "description": "Timezone preference",
+                    "type": "string",
+                    "example": "America/New_York"
+                },
+                "two_factor_enabled": {
+                    "description": "Two-factor authentication enabled",
+                    "type": "boolean",
+                    "example": false
+                },
+                "updated_at": {
+                    "description": "Last updated",
+                    "type": "string",
+                    "example": "2024-01-01T12:00:00Z"
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_application_dto_response.UserResponse": {
+            "type": "object",
+            "properties": {
+                "address": {
+                    "description": "Address",
+                    "type": "string",
+                    "example": "123 Main St, City, State 12345"
+                },
+                "avatar": {
+                    "description": "Avatar URL",
+                    "type": "string",
+                    "example": "https://example.com/avatar.jpg"
+                },
+                "backup_codes_count": {
+                    "description": "Backup codes count",
+                    "type": "integer",
+                    "example": 0
+                },
+                "bio": {
+                    "description": "Bio description",
+                    "type": "string",
+                    "example": "Software developer with 5 years of experience"
+                },
+                "birth_date": {
+                    "description": "Birth date",
+                    "type": "string",
+                    "example": "1990-01-01T00:00:00Z"
+                },
+                "created_at": {
+                    "description": "Creation timestamp",
+                    "type": "string",
+                    "example": "2024-01-01T12:00:00Z"
+                },
+                "created_by": {
+                    "description": "Created by user ID",
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440002"
+                },
+                "deleted_at": {
+                    "description": "Deletion timestamp (for soft deletes)",
+                    "type": "string",
+                    "example": "2024-01-01T12:00:00Z"
+                },
+                "deleted_by": {
+                    "description": "Deleted by user ID",
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440004"
+                },
+                "display_name": {
+                    "description": "Display name",
+                    "type": "string",
+                    "example": "John Doe"
+                },
+                "email": {
+                    "description": "Email address",
+                    "type": "string",
+                    "example": "john.doe@example.com"
+                },
+                "email_verified": {
+                    "description": "Email verification status",
+                    "type": "boolean",
+                    "example": true
+                },
+                "email_verified_at": {
+                    "description": "Email verification date",
+                    "type": "string",
+                    "example": "2024-01-01T12:00:00Z"
+                },
+                "failed_login_attempts": {
+                    "description": "Failed login attempts",
+                    "type": "integer",
+                    "example": 0
+                },
+                "first_name": {
+                    "description": "First name",
+                    "type": "string",
+                    "example": "John"
+                },
+                "gender": {
+                    "description": "Gender",
+                    "type": "string",
+                    "example": "male"
+                },
+                "id": {
+                    "description": "User ID",
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440000"
+                },
+                "is_locked": {
+                    "description": "Account locked status",
+                    "type": "boolean",
+                    "example": false
+                },
+                "last_login_at": {
+                    "description": "Last login date",
+                    "type": "string",
+                    "example": "2024-01-01T12:00:00Z"
+                },
+                "last_login_ip": {
+                    "description": "Last login IP",
+                    "type": "string",
+                    "example": "192.168.1.1"
+                },
+                "last_name": {
+                    "description": "Last name",
+                    "type": "string",
+                    "example": "Doe"
+                },
+                "locked_until": {
+                    "description": "Account locked until",
+                    "type": "string",
+                    "example": "2024-01-01T12:00:00Z"
+                },
+                "must_change_password": {
+                    "description": "Must change password",
+                    "type": "boolean",
+                    "example": false
+                },
+                "organization_id": {
+                    "description": "Organization ID",
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440001"
+                },
+                "password_changed_at": {
+                    "description": "Password changed date",
+                    "type": "string",
+                    "example": "2024-01-01T12:00:00Z"
+                },
+                "permissions": {
+                    "description": "User permissions (included if requested)",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_response.PermissionResponse"
+                    }
+                },
+                "phone": {
+                    "description": "Phone number",
+                    "type": "string",
+                    "example": "+1234567890"
+                },
+                "preferences": {
+                    "description": "User preferences",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_response.UserPreferencesResponse"
+                        }
+                    ]
+                },
+                "roles": {
+                    "description": "User roles (included if requested)",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_response.RoleResponse"
+                    }
+                },
+                "stats": {
+                    "description": "User statistics (included if requested)",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_application_dto_response.UserStatsResponse"
+                        }
+                    ]
+                },
+                "status": {
+                    "description": "User status",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.UserStatus"
+                        }
+                    ],
+                    "example": "active"
+                },
+                "two_factor_enabled": {
+                    "description": "Two-factor authentication enabled",
+                    "type": "boolean",
+                    "example": false
+                },
+                "type": {
+                    "description": "User type",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.UserType"
+                        }
+                    ],
+                    "example": "regular"
+                },
+                "updated_at": {
+                    "description": "Last update timestamp",
+                    "type": "string",
+                    "example": "2024-01-01T12:00:00Z"
+                },
+                "updated_by": {
+                    "description": "Updated by user ID",
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440003"
+                },
+                "username": {
+                    "description": "Username",
+                    "type": "string",
+                    "example": "johndoe"
+                },
+                "website": {
+                    "description": "Website URL",
+                    "type": "string",
+                    "example": "https://johndoe.com"
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_application_dto_response.UserStatsResponse": {
+            "type": "object",
+            "properties": {
+                "account_age_days": {
+                    "description": "Account age in days",
+                    "type": "integer",
+                    "example": 365
+                },
+                "active_sessions": {
+                    "description": "Active sessions count",
+                    "type": "integer",
+                    "example": 3
+                },
+                "days_since_last_login": {
+                    "description": "Days since last login",
+                    "type": "integer",
+                    "example": 7
+                },
+                "days_since_password_change": {
+                    "description": "Days since last password change",
+                    "type": "integer",
+                    "example": 90
+                },
+                "password_changes": {
+                    "description": "Password changes count",
+                    "type": "integer",
+                    "example": 5
+                },
+                "profile_completion": {
+                    "description": "Profile completion percentage",
+                    "type": "integer",
+                    "example": 75
+                },
+                "recent_failed_logins": {
+                    "description": "Failed login attempts (last 30 days)",
+                    "type": "integer",
+                    "example": 2
+                },
+                "security_score": {
+                    "description": "Security score (0-100)",
+                    "type": "integer",
+                    "example": 85
+                },
+                "total_logins": {
+                    "description": "Total login count",
+                    "type": "integer",
+                    "example": 150
+                },
+                "total_sessions": {
+                    "description": "Total sessions created",
+                    "type": "integer",
+                    "example": 200
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_domain_entity.Permission": {
+            "type": "object",
+            "required": [
+                "action",
+                "created_at",
+                "id",
+                "name",
+                "resource",
+                "scope",
+                "status",
+                "type",
+                "updated_at"
+            ],
+            "properties": {
+                "action": {
+                    "enum": [
+                        "create",
+                        "read",
+                        "update",
+                        "delete",
+                        "list",
+                        "execute",
+                        "manage",
+                        "admin"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionAction"
+                        }
+                    ]
+                },
+                "children": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.Permission"
+                    }
+                },
+                "created_at": {
+                    "description": "CreatedAt tracks when the entity was first created",
+                    "type": "string"
+                },
+                "created_by": {
+                    "description": "CreatedBy tracks which user created the entity",
+                    "type": "string"
+                },
+                "deleted_by": {
+                    "description": "DeletedBy tracks which user deleted the entity",
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string",
+                    "maxLength": 1000
+                },
+                "display_name": {
+                    "type": "string",
+                    "maxLength": 200
+                },
+                "id": {
+                    "description": "ID is the unique identifier for the entity",
+                    "type": "string"
+                },
+                "is_default": {
+                    "type": "boolean"
+                },
+                "is_immutable": {
+                    "type": "boolean"
+                },
+                "is_system": {
+                    "type": "boolean"
+                },
+                "is_wildcard": {
+                    "type": "boolean"
+                },
+                "last_used_at": {
+                    "type": "string"
+                },
+                "metadata": {
+                    "description": "Permission metadata",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionMetadata"
+                        }
+                    ]
+                },
+                "name": {
+                    "description": "Core permission fields",
+                    "type": "string",
+                    "maxLength": 200,
+                    "minLength": 2
+                },
+                "parent": {
+                    "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.Permission"
+                },
+                "parent_id": {
+                    "description": "Permission hierarchy and grouping",
+                    "type": "string"
+                },
+                "resource": {
+                    "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionResource"
+                },
+                "scope": {
+                    "enum": [
+                        "global",
+                        "organization",
+                        "project",
+                        "resource",
+                        "user"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionScope"
+                        }
+                    ]
+                },
+                "status": {
+                    "enum": [
+                        "active",
+                        "inactive",
+                        "archived",
+                        "draft"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionStatus"
+                        }
+                    ]
+                },
+                "type": {
+                    "description": "Permission classification",
+                    "enum": [
+                        "system",
+                        "builtin",
+                        "custom",
+                        "resource"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionType"
+                        }
+                    ]
+                },
+                "updated_at": {
+                    "description": "UpdatedAt tracks when the entity was last modified",
+                    "type": "string"
+                },
+                "updated_by": {
+                    "description": "UpdatedBy tracks which user last updated the entity",
+                    "type": "string"
+                },
+                "usage_count": {
+                    "description": "Usage tracking",
+                    "type": "integer"
+                },
+                "valid_from": {
+                    "description": "Validity and expiration",
+                    "type": "string"
+                },
+                "valid_until": {
+                    "type": "string"
+                },
+                "version": {
+                    "description": "Version provides optimistic locking support",
+                    "type": "integer",
+                    "minimum": 1
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionAction": {
+            "type": "string",
+            "enum": [
+                "create",
+                "read",
+                "update",
+                "delete",
+                "list",
+                "execute",
+                "manage",
+                "admin"
+            ],
+            "x-enum-varnames": [
+                "PermissionActionCreate",
+                "PermissionActionRead",
+                "PermissionActionUpdate",
+                "PermissionActionDelete",
+                "PermissionActionList",
+                "PermissionActionExecute",
+                "PermissionActionManage",
+                "PermissionActionAdmin"
+            ]
+        },
+        "github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionCondition": {
+            "type": "object",
+            "properties": {
+                "field": {
+                    "type": "string"
+                },
+                "operator": {
+                    "type": "string"
+                },
+                "value": {}
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionConstraint": {
+            "type": "object",
+            "properties": {
+                "attributes": {
+                    "type": "object",
+                    "additionalProperties": true
+                },
+                "conditions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionCondition"
+                    }
+                },
+                "max_usage": {
+                    "type": "integer"
+                },
+                "time_window": {
+                    "$ref": "#/definitions/time.Duration"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionMetadata": {
+            "type": "object",
+            "properties": {
+                "attributes": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "category": {
+                    "type": "string"
+                },
+                "conflicts": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "constraints": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionConstraint"
+                    }
+                },
+                "dependencies": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "priority": {
+                    "type": "integer"
+                },
+                "risk_level": {
+                    "type": "string"
+                },
+                "tags": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "weight": {
+                    "type": "integer"
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionResource": {
+            "type": "string",
+            "enum": [
+                "user",
+                "role",
+                "permission",
+                "audit_log",
+                "system",
+                "organization",
+                "project",
+                "file",
+                "report",
+                "setting"
+            ],
+            "x-enum-varnames": [
+                "PermissionResourceUser",
+                "PermissionResourceRole",
+                "PermissionResourcePermission",
+                "PermissionResourceAuditLog",
+                "PermissionResourceSystem",
+                "PermissionResourceOrganization",
+                "PermissionResourceProject",
+                "PermissionResourceFile",
+                "PermissionResourceReport",
+                "PermissionResourceSetting"
+            ]
+        },
+        "github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionScope": {
+            "type": "string",
+            "enum": [
+                "global",
+                "organization",
+                "project",
+                "resource",
+                "user"
+            ],
+            "x-enum-varnames": [
+                "PermissionScopeGlobal",
+                "PermissionScopeOrganization",
+                "PermissionScopeProject",
+                "PermissionScopeResource",
+                "PermissionScopeUser"
+            ]
+        },
+        "github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionStatus": {
+            "type": "string",
+            "enum": [
+                "active",
+                "inactive",
+                "archived",
+                "draft"
+            ],
+            "x-enum-varnames": [
+                "PermissionStatusActive",
+                "PermissionStatusInactive",
+                "PermissionStatusArchived",
+                "PermissionStatusDraft"
+            ]
+        },
+        "github_com_golang-devlab-boilerplate_internal_domain_entity.PermissionType": {
+            "type": "string",
+            "enum": [
+                "system",
+                "builtin",
+                "custom",
+                "resource"
+            ],
+            "x-enum-varnames": [
+                "PermissionTypeSystem",
+                "PermissionTypeBuiltIn",
+                "PermissionTypeCustom",
+                "PermissionTypeResource"
+            ]
+        },
+        "github_com_golang-devlab-boilerplate_internal_domain_entity.Role": {
+            "type": "object",
+            "required": [
+                "created_at",
+                "id",
+                "name",
+                "scope",
+                "status",
+                "type",
+                "updated_at"
+            ],
+            "properties": {
+                "children": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.Role"
+                    }
+                },
+                "created_at": {
+                    "description": "CreatedAt tracks when the entity was first created",
+                    "type": "string"
+                },
+                "created_by": {
+                    "description": "CreatedBy tracks which user created the entity",
+                    "type": "string"
+                },
+                "deleted_by": {
+                    "description": "DeletedBy tracks which user deleted the entity",
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string",
+                    "maxLength": 1000
+                },
+                "display_name": {
+                    "type": "string",
+                    "maxLength": 200
+                },
+                "id": {
+                    "description": "ID is the unique identifier for the entity",
+                    "type": "string"
+                },
+                "inherits_from": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.Role"
+                    }
+                },
+                "is_default": {
+                    "type": "boolean"
+                },
+                "is_immutable": {
+                    "type": "boolean"
+                },
+                "is_system": {
+                    "type": "boolean"
+                },
+                "is_template": {
+                    "type": "boolean"
+                },
+                "last_used_at": {
+                    "type": "string"
+                },
+                "metadata": {
+                    "description": "Role metadata",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.RoleMetadata"
+                        }
+                    ]
+                },
+                "name": {
+                    "description": "Core role fields",
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2
+                },
+                "parent": {
+                    "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.Role"
+                },
+                "parent_id": {
+                    "description": "Role hierarchy and inheritance",
+                    "type": "string"
+                },
+                "permissions": {
+                    "description": "Permissions and access control",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.Permission"
+                    }
+                },
+                "scope": {
+                    "enum": [
+                        "global",
+                        "organization",
+                        "project",
+                        "resource"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.RoleScope"
+                        }
+                    ]
+                },
+                "status": {
+                    "enum": [
+                        "active",
+                        "inactive",
+                        "archived",
+                        "draft"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.RoleStatus"
+                        }
+                    ]
+                },
+                "type": {
+                    "description": "Role classification",
+                    "enum": [
+                        "system",
+                        "builtin",
+                        "custom",
+                        "template"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.RoleType"
+                        }
+                    ]
+                },
+                "updated_at": {
+                    "description": "UpdatedAt tracks when the entity was last modified",
+                    "type": "string"
+                },
+                "updated_by": {
+                    "description": "UpdatedBy tracks which user last updated the entity",
+                    "type": "string"
+                },
+                "usage_count": {
+                    "description": "Usage tracking",
+                    "type": "integer"
+                },
+                "valid_from": {
+                    "description": "Validity and expiration",
+                    "type": "string"
+                },
+                "valid_until": {
+                    "type": "string"
+                },
+                "version": {
+                    "description": "Version provides optimistic locking support",
+                    "type": "integer",
+                    "minimum": 1
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_domain_entity.RoleMetadata": {
+            "type": "object",
+            "properties": {
+                "attributes": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "category": {
+                    "type": "string"
+                },
+                "constraints": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "priority": {
+                    "type": "integer"
+                },
+                "tags": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "weight": {
+                    "type": "integer"
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_domain_entity.RoleScope": {
+            "type": "string",
+            "enum": [
+                "global",
+                "organization",
+                "project",
+                "resource"
+            ],
+            "x-enum-varnames": [
+                "RoleScopeGlobal",
+                "RoleScopeOrganization",
+                "RoleScopeProject",
+                "RoleScopeResource"
+            ]
+        },
+        "github_com_golang-devlab-boilerplate_internal_domain_entity.RoleStatus": {
+            "type": "string",
+            "enum": [
+                "active",
+                "inactive",
+                "archived",
+                "draft"
+            ],
+            "x-enum-varnames": [
+                "RoleStatusActive",
+                "RoleStatusInactive",
+                "RoleStatusArchived",
+                "RoleStatusDraft"
+            ]
+        },
+        "github_com_golang-devlab-boilerplate_internal_domain_entity.RoleType": {
+            "type": "string",
+            "enum": [
+                "system",
+                "builtin",
+                "custom",
+                "template"
+            ],
+            "x-enum-varnames": [
+                "RoleTypeSystem",
+                "RoleTypeBuiltIn",
+                "RoleTypeCustom",
+                "RoleTypeTemplate"
+            ]
+        },
+        "github_com_golang-devlab-boilerplate_internal_domain_entity.User": {
+            "type": "object",
+            "required": [
+                "created_at",
+                "email",
+                "id",
+                "status",
+                "type",
+                "updated_at",
+                "username"
+            ],
+            "properties": {
+                "created_at": {
+                    "description": "CreatedAt tracks when the entity was first created",
+                    "type": "string"
+                },
+                "created_by": {
+                    "description": "CreatedBy tracks which user created the entity",
+                    "type": "string"
+                },
+                "deleted_by": {
+                    "description": "DeletedBy tracks which user deleted the entity",
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string",
+                    "maxLength": 255
+                },
+                "email_verified": {
+                    "type": "boolean"
+                },
+                "failed_login_count": {
+                    "type": "integer"
+                },
+                "id": {
+                    "description": "ID is the unique identifier for the entity",
+                    "type": "string"
+                },
+                "last_failed_login_at": {
+                    "type": "string"
+                },
+                "last_login_at": {
+                    "description": "Security and tracking fields",
+                    "type": "string"
+                },
+                "last_login_ip": {
+                    "type": "string"
+                },
+                "locked_until": {
+                    "type": "string"
+                },
+                "password_changed_at": {
+                    "type": "string"
+                },
+                "permissions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.Permission"
+                    }
+                },
+                "preferences": {
+                    "description": "User preferences",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.UserPreferences"
+                        }
+                    ]
+                },
+                "profile": {
+                    "description": "Profile information",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.UserProfile"
+                        }
+                    ]
+                },
+                "roles": {
+                    "description": "Relationships",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.Role"
+                    }
+                },
+                "status": {
+                    "description": "User status and type",
+                    "enum": [
+                        "active",
+                        "inactive",
+                        "suspended",
+                        "pending",
+                        "deleted"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.UserStatus"
+                        }
+                    ]
+                },
+                "type": {
+                    "enum": [
+                        "regular",
+                        "admin",
+                        "system",
+                        "guest"
+                    ],
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/github_com_golang-devlab-boilerplate_internal_domain_entity.UserType"
+                        }
+                    ]
+                },
+                "updated_at": {
+                    "description": "UpdatedAt tracks when the entity was last modified",
+                    "type": "string"
+                },
+                "updated_by": {
+                    "description": "UpdatedBy tracks which user last updated the entity",
+                    "type": "string"
+                },
+                "username": {
+                    "description": "Core user fields",
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 3
+                },
+                "version": {
+                    "description": "Version provides optimistic locking support",
+                    "type": "integer",
+                    "minimum": 1
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_domain_entity.UserPreferences": {
+            "type": "object",
+            "properties": {
+                "language": {
+                    "type": "string"
+                },
+                "metadata": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                },
+                "notifications": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "boolean"
+                    }
+                },
+                "theme": {
+                    "type": "string"
+                },
+                "timezone": {
+                    "type": "string"
+                },
+                "two_factor_enabled": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_domain_entity.UserProfile": {
+            "type": "object",
+            "properties": {
+                "address": {
+                    "type": "string"
+                },
+                "avatar": {
+                    "type": "string"
+                },
+                "bio": {
+                    "type": "string"
+                },
+                "birth_date": {
+                    "type": "string"
+                },
+                "display_name": {
+                    "type": "string"
+                },
+                "first_name": {
+                    "type": "string"
+                },
+                "gender": {
+                    "type": "string"
+                },
+                "last_name": {
+                    "type": "string"
+                },
+                "phone": {
+                    "type": "string"
+                },
+                "website": {
+                    "type": "string"
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_internal_domain_entity.UserStatus": {
+            "type": "string",
+            "enum": [
+                "active",
+                "inactive",
+                "suspended",
+                "pending",
+                "deleted"
+            ],
+            "x-enum-varnames": [
+                "UserStatusActive",
+                "UserStatusInactive",
+                "UserStatusSuspended",
+                "UserStatusPending",
+                "UserStatusDeleted"
+            ]
+        },
+        "github_com_golang-devlab-boilerplate_internal_domain_entity.UserType": {
+            "type": "string",
+            "enum": [
+                "regular",
+                "admin",
+                "system",
+                "guest"
+            ],
+            "x-enum-varnames": [
+                "UserTypeRegular",
+                "UserTypeAdmin",
+                "UserTypeSystem",
+                "UserTypeGuest"
+            ]
+        },
+        "github_com_golang-devlab-boilerplate_pkg_utils.APIResponse": {
+            "type": "object",
+            "properties": {
+                "data": {},
+                "error": {
+                    "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.ErrorInfo"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "meta": {
+                    "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.MetaInfo"
+                },
+                "success": {
+                    "type": "boolean"
+                },
+                "timestamp": {
+                    "type": "string"
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_pkg_utils.ErrorInfo": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "details": {
+                    "type": "object",
+                    "additionalProperties": true
+                },
+                "field": {
+                    "type": "string"
+                },
+                "message": {
+                    "type": "string"
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_pkg_utils.HealthResponse": {
+            "type": "object",
+            "properties": {
+                "checks": {
+                    "type": "object",
+                    "additionalProperties": true
+                },
+                "status": {
+                    "$ref": "#/definitions/github_com_golang-devlab-boilerplate_pkg_utils.HealthStatus"
+                },
+                "timestamp": {
+                    "type": "string"
+                },
+                "uptime": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "string"
+                }
+            }
+        },
+        "github_com_golang-devlab-boilerplate_pkg_utils.HealthStatus": {
+            "type": "string",
+            "enum": [
+                "healthy",
+                "unhealthy",
+                "degraded"
+            ],
+            "x-enum-varnames": [
+                "HealthStatusHealthy",
+                "HealthStatusUnhealthy",
+                "HealthStatusDegraded"
+            ]
+        },
+        "github_com_golang-devlab-boilerplate_pkg_utils.MetaInfo": {
+            "type": "object",
+            "properties": {
+                "extra": {
+                    "type": "object",
+                    "additionalProperties": true
+                },
+                "process_time": {
+                    "type": "string"
+                },
+                "request_id": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "string"
+                }
+            }
+        },
+        "time.Duration": {
+            "type": "integer",
+            "enum": [
+                -9223372036854775808,
+                9223372036854775807,
+                1,
+                1000,
+                1000000,
+                1000000000,
+                60000000000,
+                3600000000000
+            ],
+            "x-enum-varnames": [
+                "minDuration",
+                "maxDuration",
+                "Nanosecond",
+                "Microsecond",
+                "Millisecond",
+                "Second",
+                "Minute",
+                "Hour"
+            ]
+        }
+    },
+    "securityDefinitions": {
+        "BearerAuth": {
+            "description": "JWT Authorization header using the Bearer scheme. Example: 'Authorization: Bearer {token}'",
+            "type": "apiKey",
+            "name": "Authorization",
+            "in": "header"
+        }
+    }
+}

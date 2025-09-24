@@ -1,0 +1,267 @@
+# EditorConfig Configuration
+# Consistent coding style across different IDEs and editors
+# Production-grade payment gateway aggregator platform
+
+# Top-most EditorConfig file
+root = true
+
+# All files
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# Go source files
+[*.go]
+indent_style = tab
+indent_size = 4
+tab_width = 4
+max_line_length = 120
+
+# Go module files
+[go.{mod,sum}]
+indent_style = tab
+indent_size = 4
+tab_width = 4
+
+# Makefile
+[{Makefile,*.mk}]
+indent_style = tab
+indent_size = 4
+tab_width = 4
+
+# YAML files
+[*.{yml,yaml}]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# JSON files
+[*.json]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# TOML files
+[*.toml]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# XML files
+[*.xml]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# HTML files
+[*.{html,htm}]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# CSS files
+[*.{css,scss,sass,less}]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# JavaScript/TypeScript files
+[*.{js,jsx,ts,tsx}]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# Shell scripts
+[*.{sh,bash,zsh}]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# Python files
+[*.py]
+indent_style = space
+indent_size = 4
+max_line_length = 88
+
+# SQL files
+[*.sql]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# Dockerfile
+[{Dockerfile,*.dockerfile}]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# Docker Compose files
+[docker-compose*.{yml,yaml}]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# Kubernetes manifests
+[*.{k8s.yml,k8s.yaml}]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# Terraform files
+[*.{tf,tfvars}]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# Helm templates
+[templates/*.{yml,yaml}]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# Configuration files
+[*.{ini,cfg,conf,config}]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# Environment files
+[.env*]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+trim_trailing_whitespace = false
+
+# Markdown files
+[*.{md,markdown}]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+trim_trailing_whitespace = false
+
+# reStructuredText files
+[*.{rst,rest}]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# Git files
+[.git*]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# GitHub workflows
+[.github/workflows/*.{yml,yaml}]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# License files
+[{LICENSE,LICENCE,COPYING}*]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# Changelog files
+[{CHANGELOG,HISTORY,NEWS,RELEASES}*]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# README files
+[{README,readme}*]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+trim_trailing_whitespace = false
+
+# Protocol Buffer files
+[*.proto]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# GraphQL files
+[*.{graphql,gql}]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# OpenAPI/Swagger files
+[{openapi,swagger}*.{yml,yaml,json}]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# Postman collection files
+[*.postman_collection.json]
+indent_style = space
+indent_size = 2
+max_line_length = 120
+
+# Test files (special handling)
+[*_test.go]
+indent_style = tab
+indent_size = 4
+tab_width = 4
+max_line_length = 120
+
+# Mock files (special handling)
+[mock_*.go]
+indent_style = tab
+indent_size = 4
+tab_width = 4
+max_line_length = 120
+
+# Generated files (special handling)
+[*.{gen,generated}.go]
+indent_style = tab
+indent_size = 4
+tab_width = 4
+max_line_length = 120
+
+# Wire generated files
+[wire_gen.go]
+indent_style = tab
+indent_size = 4
+tab_width = 4
+max_line_length = 120
+
+# Protocol buffer generated files
+[*.pb.go]
+indent_style = tab
+indent_size = 4
+tab_width = 4
+max_line_length = 120
+
+# Vendor files (no formatting)
+[vendor/**]
+indent_style = unset
+indent_size = unset
+tab_width = unset
+max_line_length = unset
+trim_trailing_whitespace = false
+insert_final_newline = false
+
+# Node modules (no formatting)
+[node_modules/**]
+indent_style = unset
+indent_size = unset
+tab_width = unset
+max_line_length = unset
+trim_trailing_whitespace = false
+insert_final_newline = false
+
+# Build artifacts (no formatting)
+[{bin,build,dist,tmp}/**]
+indent_style = unset
+indent_size = unset
+tab_width = unset
+max_line_length = unset
+trim_trailing_whitespace = false
+insert_final_newline = false

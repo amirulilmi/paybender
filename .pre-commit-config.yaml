@@ -1,0 +1,236 @@
+# Pre-commit Configuration
+# Production-grade payment gateway aggregator platform
+# Automated code quality hooks for consistent development workflow
+
+# See https://pre-commit.com for more information
+# See https://pre-commit.com/hooks.html for more hooks
+
+repos:
+  # ===================================================================
+  # GENERAL CODE QUALITY HOOKS
+  # ===================================================================
+  
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      # File formatting and cleanup
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+      - id: end-of-file-fixer
+      - id: check-yaml
+        args: [--allow-multiple-documents]
+      - id: check-json
+      - id: check-toml
+      - id: check-xml
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+      - id: check-case-conflict
+      - id: check-merge-conflict
+      - id: check-symlinks
+      - id: destroyed-symlinks
+      
+      # Security and sensitive data
+      - id: detect-private-key
+      - id: detect-aws-credentials
+      
+      # File structure validation
+      - id: check-executables-have-shebangs
+      - id: check-shebang-scripts-are-executable
+      
+      # Documentation
+      - id: check-docstring-first
+      - id: debug-statements
+      
+      # Git hooks
+      - id: no-commit-to-branch
+        args: [--branch, main, --branch, master, --branch, production]
+      
+      # File size and format validation
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: pretty-format-json
+        args: [--autofix, --indent=2]
+
+  # ===================================================================
+  # GO LANGUAGE SPECIFIC HOOKS
+  # ===================================================================
+  
+  - repo: https://github.com/dnephin/pre-commit-golang
+    rev: v0.5.1
+    hooks:
+      # Go formatting
+      - id: go-fmt
+        args: [-w]
+      - id: go-imports
+        args: [-w]
+      
+      # Go code quality
+      - id: go-vet-mod
+      - id: go-mod-tidy
+      
+      # Go testing
+      - id: go-unit-tests
+        args: [-race, -v]
+      
+      # Go build validation
+      - id: go-build-mod
+      
+      # Go security
+      - id: go-sec-mod
+        args: [-quiet]
+      
+      # Go cyclomatic complexity
+      - id: go-cyclo
+        args: [-over=15]
+      
+      # Go static analysis
+      - id: go-staticcheck-mod
+      
+      # Go critical issues
+      - id: go-critic
+
+  # ===================================================================
+  # ADVANCED GO LINTING
+  # ===================================================================
+  
+  - repo: https://github.com/golangci/golangci-lint
+    rev: v1.55.2
+    hooks:
+      - id: golangci-lint
+        args: [--config=.golangci.yml, --timeout=5m]
+        pass_filenames: false
+
+  # ===================================================================
+  # SECURITY SCANNING
+  # ===================================================================
+  
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.4.0
+    hooks:
+      - id: detect-secrets
+        args: [--baseline, .secrets.baseline]
+        exclude: .*\.lock$|.*\.sum$
+
+  # ===================================================================
+  # DOCKERFILE LINTING
+  # ===================================================================
+  
+  - repo: https://github.com/hadolint/hadolint
+    rev: v2.12.0
+    hooks:
+      - id: hadolint-docker
+        args: [--ignore, DL3008, --ignore, DL3009]
+
+  # ===================================================================
+  # YAML AND JSON VALIDATION
+  # ===================================================================
+  
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.33.0
+    hooks:
+      - id: yamllint
+        args: [-c=.yamllint.yml]
+
+  # ===================================================================
+  # MARKDOWN LINTING
+  # ===================================================================
+  
+  - repo: https://github.com/igorshubovych/markdownlint-cli
+    rev: v0.37.0
+    hooks:
+      - id: markdownlint
+        args: [--config=.markdownlint.yml, --fix]
+
+  # ===================================================================
+  # SHELL SCRIPT LINTING
+  # ===================================================================
+  
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.9.0.6
+    hooks:
+      - id: shellcheck
+        args: [-e, SC1091, -e, SC2034]
+
+  # ===================================================================
+  # SQL FORMATTING
+  # ===================================================================
+  
+  - repo: https://github.com/sqlfluff/sqlfluff
+    rev: 2.3.5
+    hooks:
+      - id: sqlfluff-lint
+        args: [--dialect=postgres]
+      - id: sqlfluff-fix
+        args: [--dialect=postgres]
+
+  # ===================================================================
+  # COMMIT MESSAGE VALIDATION
+  # ===================================================================
+  
+  - repo: https://github.com/commitizen-tools/commitizen
+    rev: v3.13.0
+    hooks:
+      - id: commitizen
+        stages: [commit-msg]
+
+  # ===================================================================
+  # CUSTOM LOCAL HOOKS
+  # ===================================================================
+  
+  - repo: local
+    hooks:
+      # Custom Go vulnerability check
+      - id: go-vuln-check
+        name: Go Vulnerability Check
+        entry: govulncheck
+        language: system
+        files: \.go$
+        pass_filenames: false
+        args: [./...]
+      
+      # Custom dependency audit
+      - id: go-mod-audit
+        name: Go Module Audit
+        entry: go
+        language: system
+        files: go\.(mod|sum)$
+        pass_filenames: false
+        args: [list, -m, -u, all]
+      
+      # Custom license check
+      - id: license-check
+        name: License Header Check
+        entry: bash
+        language: system
+        files: \.go$
+        args: [-c, 'for file in "$@"; do if ! grep -q "Copyright" "$file"; then echo "Missing license header in $file"; exit 1; fi; done', --]
+      
+      # Custom TODO/FIXME check
+      - id: todo-check
+        name: TODO/FIXME Check
+        entry: bash
+        language: system
+        files: \.go$
+        args: [-c, 'if grep -rn "TODO\|FIXME\|XXX\|HACK" --include="*.go" .; then echo "Found TODO/FIXME comments. Please resolve before committing."; exit 1; fi']
+
+# ===================================================================
+# GLOBAL CONFIGURATION
+# ===================================================================
+
+# Global settings
+default_stages: [commit, push]
+fail_fast: false
+minimum_pre_commit_version: 3.0.0
+
+# CI configuration
+ci:
+  autofix_commit_msg: |
+    [pre-commit.ci] auto fixes from pre-commit hooks
+    
+    for more information, see https://pre-commit.ci
+  autofix_prs: true
+  autoupdate_branch: ''
+  autoupdate_commit_msg: '[pre-commit.ci] pre-commit autoupdate'
+  autoupdate_schedule: weekly
+  skip: []
+  submodules: false
